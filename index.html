@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Resume Editor — 3 Separate Pages (Edit & Download Preview)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (UI) & Noto Serif / Times New Roman (Document) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #cbd5e1;
+            transition: background-color 0.2s ease;
+        }
+
+        body.preview-active {
+            background-color: #94a3b8;
+        }
+
+        /* Individual Separate A4 Page Sheet */
+        .resume-page {
+            font-family: 'Times New Roman', Times, 'Noto Serif', Georgia, serif;
+            color: #000000;
+            background: #ffffff;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 16mm 18mm;
+            margin: 0 auto;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+            box-sizing: border-box;
+            line-height: 1.48;
+            font-size: 15px;
+            position: relative;
+        }
+
+        /* Mobile & Small Screen Adaptation in Edit Mode */
+        @media screen and (max-width: 820px) {
+            body:not(.preview-active) .resume-page {
+                width: 100%;
+                min-height: auto;
+                padding: 18px 14px;
+                font-size: 14px;
+                box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+            }
+        }
+
+        /* Horizontal scroll container for exact A4 look on small screens in Preview Mode */
+        body.preview-active #workspace-wrapper {
+            overflow-x: auto;
+        }
+
+        body.preview-active .resume-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 16mm 18mm;
+            font-size: 15px;
+            box-shadow: 0 20px 48px rgba(15, 23, 42, 0.3);
+        }
+
+        /* Hide Edit-only helpers in Download / Print Preview */
+        body.preview-active .edit-only {
+            display: none !important;
+        }
+
+        /* Direct Click-to-Edit Visual Feedback (Edit Mode Only) */
+        body:not(.preview-active) [contenteditable="true"] {
+            outline: none;
+            border-radius: 2px;
+            transition: background-color 0.15s ease, outline-color 0.15s ease;
+            cursor: text;
+        }
+
+        body:not(.preview-active) [contenteditable="true"]:hover {
+            outline: 1px dashed #60a5fa;
+            background-color: rgba(239, 246, 255, 0.45);
+        }
+
+        body:not(.preview-active) [contenteditable="true"]:focus {
+            outline: 1.5px dashed #2563eb;
+            background-color: rgba(239, 246, 255, 0.8);
+        }
+
+        body:not(.preview-active) [contenteditable="true"]:empty:before {
+            content: attr(data-placeholder);
+            color: #94a3b8;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        /* Section Heading Style */
+        .section-heading {
+            font-size: 16.5px;
+            font-weight: 700;
+            text-decoration: underline;
+            margin-bottom: 6px;
+            display: inline-block;
+        }
+
+        /* Top Personal Details Borderless Key-Value Rows */
+        .top-kv-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .top-kv-table td {
+            padding: 3px 4px;
+            vertical-align: top;
+            border: none;
+        }
+
+        /* Bottom Personal Details Key-Value Table (Page 3) */
+        .kv-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 22px;
+        }
+
+        .kv-table td {
+            padding: 7px 6px;
+            vertical-align: top;
+            border: none;
+        }
+
+        /* Page 3 Balanced Proportions */
+        #resume-page-3 {
+            font-size: 16.5px;
+            line-height: 1.72;
+            padding: 20mm 18mm;
+        }
+
+        #resume-page-3 .section-heading {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        @media screen and (max-width: 820px) {
+            body:not(.preview-active) #resume-page-3 {
+                font-size: 15px;
+                line-height: 1.62;
+                padding: 20px 14px;
+            }
+        }
+
+        body.preview-active #resume-page-3 {
+            font-size: 16.5px;
+            line-height: 1.72;
+            padding: 20mm 18mm;
+        }
+
+        /* Black-Bordered Passport Size Photo Box (Right Side on Page 1) */
+        .photo-box {
+            width: 118px;
+            height: 148px;
+            border: 1.5px solid #000000;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        @media screen and (max-width: 520px) {
+            body:not(.preview-active) .photo-box {
+                width: 96px;
+                height: 122px;
+            }
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        body.preview-active .photo-placeholder,
+        body.preview-active .photo-remove-btn {
+            display: none !important;
+        }
+
+        body.preview-active .photo-box {
+            cursor: default;
+        }
+
+        /* Full-Width Bordered Educational Qualifications Table */
+        .edu-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            margin-bottom: 14px;
+        }
+
+        .edu-table th,
+        .edu-table td {
+            border: 1px solid #000000;
+            padding: 5px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .edu-table th {
+            font-weight: 700;
+        }
+
+        /* Subtle Row Hover Delete Button */
+        .row-item {
+            position: relative;
+        }
+        .row-del-btn {
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .row-item:hover .row-del-btn,
+        .row-item:focus-within .row-del-btn {
+            opacity: 1;
+        }
+        @media (hover: none) {
+            .row-del-btn {
+                opacity: 0.85;
+            }
+        }
+
+        /* Visual Page Divider Between Pages on Screen */
+        .page-gap-divider {
+            max-width: 210mm;
+            margin: 18px auto 8px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+        }
+
+        /* PRINT / PDF EXPORT RULES — Strictly 3 Separate A4 Pages */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body, body.preview-active {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 210mm !important;
+            }
+            .no-print,
+            .edit-only,
+            .page-gap-divider,
+            .photo-placeholder,
+            .photo-remove-btn {
+                display: none !important;
+            }
+            #workspace-wrapper,
+            #pages-stack {
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+            }
+            .resume-page,
+            body.preview-active .resume-page {
+                width: 210mm !important;
+                min-height: 296mm !important;
+                height: 296mm !important;
+                padding: 16mm 18mm !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                overflow: hidden !important;
+            }
+            .resume-page:last-of-type,
+            body.preview-active .resume-page:last-of-type {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            #resume-page-3,
+            body.preview-active #resume-page-3 {
+                font-size: 16.5px !important;
+                line-height: 1.72 !important;
+                padding: 20mm 18mm !important;
+            }
+            [contenteditable="true"],
+            [contenteditable="true"]:hover,
+            [contenteditable="true"]:focus {
+                outline: none !important;
+                background: transparent !important;
+            }
+            [contenteditable="true"]:empty:before {
+                content: "" !important;
+            }
+            .photo-box {
+                width: 118px !important;
+                height: 148px !important;
+                border: 1.5px solid #000000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 sm:pb-16">
+
+    <!-- STICKY TOP ACTION BAR (Hidden in Print) -->
+    <header class="no-print sticky top-0 z-40 bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 shadow-xs">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Status -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="files" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-sm sm:text-base text-slate-900">Direct Resume Editor (3 Pages)</h1>
+                        <span id="save-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Saved
+                        </span>
+                    </div>
+                    <p id="mode-hint" class="text-[11px] text-slate-600">Teeno pages alag-alag hain — click karke edit karein ya Download Preview dekhein</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <!-- Toggle Download / Print Preview -->
+                <button type="button" id="preview-toggle-btn" onclick="toggleDownloadPreview()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition-colors cursor-pointer">
+                    <i data-lucide="eye" id="preview-icon" class="w-3.5 h-3.5"></i>
+                    <span id="preview-label">Download / Print Preview</span>
+                </button>
+
+                <button type="button" onclick="openModal('clear')" class="edit-only inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer" title="Clear All Sample Data">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                    <span>Clear Sample Data</span>
+                </button>
+
+                <button type="button" onclick="openModal('reset')" class="edit-only inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer" title="Reset Default Sample">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Sample</span>
+                </button>
+
+                <button type="button" onclick="downloadWordDoc()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors cursor-pointer">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Download Word (.doc)</span>
+                </button>
+
+                <button type="button" onclick="downloadPDF()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition-colors cursor-pointer">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>Download PDF / Print</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- PREVIEW MODE BANNER (Visible only in Download / Print Preview) -->
+    <div id="preview-banner" class="no-print hidden bg-indigo-50 border-b border-indigo-200 px-4 py-2 text-center">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-3 text-xs text-indigo-900">
+            <span class="font-semibold">📄 3-Page Download / Print Preview Mode:</span>
+            <span>Neeche Page 1, Page 2, aur Page 3 bilkul waise hi alag-alag dikh rahe hain jaise download/print honge.</span>
+            <button type="button" onclick="toggleDownloadPreview()" class="underline font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer">
+                ← Wapas Edit Mode mein jayein
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN 3-PAGE DOCUMENT WORKSPACE -->
+    <main id="workspace-wrapper" class="flex-1 px-2 sm:px-6 py-4 sm:py-6">
+        <div id="pages-stack">
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 1 HEADER BADGE (Edit Mode Only)                                  -->
+            <!-- ===================================================================== -->
+            <div class="no-print edit-only page-gap-divider !mt-0">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 text-white text-xs font-bold shadow-xs">
+                    <i data-lucide="file" class="w-3.5 h-3.5"></i>
+                    Page 1 of 3
+                </span>
+                <span class="text-[11px] font-medium text-slate-700">Personal Details, Objective, Education, Skills & Hobbies</span>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 1: RESUME HEADER -> HOBBIES (ENDS AT "Playing cricket")          -->
+            <!-- ===================================================================== -->
+            <section id="resume-page-1" class="resume-page">
+                <!-- 1. HEADER: RESUME -->
+                <div class="text-center mb-5">
+                    <span contenteditable="true" data-placeholder="RESUME" class="text-[20px] font-bold underline uppercase tracking-wide px-2">RESUME</span>
+                </div>
+
+                <!-- 2. TOP PERSONAL DETAILS (LEFT 2-COL TABLE + RIGHT PASSPORT PHOTO BOX) -->
+                <div class="mb-4 flex items-start justify-between gap-3 sm:gap-5">
+                    <!-- Left Side: Personal Details :- + Borderless 2-Col Rows -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <h2 contenteditable="true" class="section-heading !mb-0">Personal Details :-</h2>
+                            <button type="button" onclick="addTopPersonalRow()" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                                + Add Field
+                            </button>
+                        </div>
+
+                        <table class="top-kv-table" id="top-personal-table">
+                            <tbody id="top-personal-tbody">
+                                <tr class="row-item">
+                                    <td class="w-[30%] sm:w-[25%] font-bold"><div contenteditable="true">Name:-</div></td>
+                                    <td class="w-[70%] sm:w-[75%] relative">
+                                        <div contenteditable="true" data-placeholder="APNA POORA NAAM" class="font-bold pr-5">SANJAY MELKA</div>
+                                        <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="row-item">
+                                    <td class="font-bold"><div contenteditable="true">Email:-</div></td>
+                                    <td class="relative">
+                                        <div contenteditable="true" data-placeholder="apnaemail@gmail.com" class="pr-5 break-all">thesanjaymeghwanshi@gmail.com</div>
+                                        <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="row-item">
+                                    <td class="font-bold"><div contenteditable="true">Contact No.</div></td>
+                                    <td class="relative">
+                                        <div contenteditable="true" data-placeholder="9876543210" class="pr-5">9571504213</div>
+                                        <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="row-item">
+                                    <td class="font-bold"><div contenteditable="true">Address:-</div></td>
+                                    <td class="relative">
+                                        <div contenteditable="true" data-placeholder="Apna Poora Pata Likhein" class="pr-5">Kempu Ramgarh, Bijainagar,<br>Beawar (Rajasthan) 305623</div>
+                                        <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Right Side: Empty Black-Bordered Passport Photo Box -->
+                    <div class="pt-5 shrink-0">
+                        <div id="passport-photo-box" class="photo-box" onclick="triggerPhotoUpload()" title="Photo lagane ke liye click karein">
+                            <!-- Subtle Edit-Mode Placeholder (Completely hidden in Preview, Print & Word) -->
+                            <div id="photo-placeholder" class="photo-placeholder edit-only flex flex-col items-center justify-center text-center p-2 border border-dashed border-slate-300 m-1.5 rounded w-[calc(100%-12px)] h-[calc(100%-12px)] text-slate-400 hover:text-blue-600 hover:border-blue-400 transition-colors">
+                                <i data-lucide="camera" class="w-5 h-5 mb-1"></i>
+                                <span class="font-sans text-[10px] font-semibold leading-tight">Photo Dalein</span>
+                                <span class="font-sans text-[9px] leading-tight mt-0.5">(Optional)</span>
+                            </div>
+
+                            <!-- Uploaded Passport Photo -->
+                            <img id="passport-photo-img" src="" alt="Passport Photo" class="hidden">
+
+                            <!-- Remove Photo Button (Edit Mode Only) -->
+                            <button type="button" id="photo-remove-btn" onclick="removePassportPhoto(event)" class="photo-remove-btn edit-only hidden absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow hover:bg-rose-700 cursor-pointer" title="Photo Hatayein">
+                                <i data-lucide="x" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                        <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="handlePhotoFileChange(event)">
+                    </div>
+                </div>
+
+                <!-- 3. CAREER OBJECTIVE -->
+                <div class="mb-4">
+                    <h2 contenteditable="true" class="section-heading">Career Objective:-</h2>
+                    <p contenteditable="true" data-placeholder="Apna Career Objective likhein..." class="text-justify">
+                        To work in challenging environment, where I can positively contribute towards the growth of an organization while being resourceful, innovative and flexible, by utilizing my abilities and growing professionally.
+                    </p>
+                </div>
+
+                <!-- 4. EDUCATIONAL QUALIFICATIONS -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Educational qualifications:-</h2>
+                        <div class="edit-only flex items-center gap-1.5">
+                            <button type="button" onclick="addQualificationRow()" class="text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                                + Add Row
+                            </button>
+                            <button type="button" onclick="removeLastQualificationRow()" class="text-[11px] font-sans font-semibold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded cursor-pointer">
+                                Delete Row
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="edu-table" id="edu-table">
+                        <thead>
+                            <tr>
+                                <th class="w-[14%]"><div contenteditable="true">Sr.No.</div></th>
+                                <th class="w-[34%]"><div contenteditable="true">Degree</div></th>
+                                <th class="w-[32%]"><div contenteditable="true">Board</div></th>
+                                <th class="w-[20%]"><div contenteditable="true">Year</div></th>
+                            </tr>
+                        </thead>
+                        <tbody id="edu-tbody">
+                            <tr class="row-item">
+                                <td><div contenteditable="true">1</div></td>
+                                <td><div contenteditable="true" data-placeholder="10th">10th</div></td>
+                                <td><div contenteditable="true" data-placeholder="Board">R.B.S.E</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder="Year">2020</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Delete Row">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">2</div></td>
+                                <td><div contenteditable="true" data-placeholder="12th">12th</div></td>
+                                <td><div contenteditable="true" data-placeholder="Board">R.B.S.E</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder="Year">2022</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Delete Row">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">3</div></td>
+                                <td><div contenteditable="true" data-placeholder="Degree">B.A</div></td>
+                                <td><div contenteditable="true" data-placeholder="University">M.D.S.U</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder="Year">2025</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Delete Row">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 5. SKILLS -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Skills:</h2>
+                        <button type="button" onclick="addLineItem('skills-container', 'numbered-dash')" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                            + Add Line
+                        </button>
+                    </div>
+                    <div id="skills-container" class="space-y-1">
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="1- Skill likhein..." class="flex-1">1- Microsoft office [MS Word, MS Excel, MS PowerPoint]</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="2- Skill likhein..." class="flex-1">2- Good Communication in Hindi and English</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. HOBBIES (STRICT END OF PAGE 1) -->
+                <div>
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Hobbies:-</h2>
+                        <button type="button" onclick="addLineItem('hobbies-container', 'bullet')" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                            + Add Line
+                        </button>
+                    </div>
+                    <div id="hobbies-container" class="space-y-1 pl-2">
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="• Hobby likhein..." class="flex-1">• Reading Books.</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="• Hobby likhein..." class="flex-1">• Playing cricket</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 2 DIVIDER & HEADER BADGE                                         -->
+            <!-- ===================================================================== -->
+            <div class="no-print page-gap-divider">
+                <span class="edit-only inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 text-white text-xs font-bold shadow-xs">
+                    <i data-lucide="file" class="w-3.5 h-3.5"></i>
+                    Page 2 of 3
+                </span>
+                <span class="edit-only text-[11px] font-medium text-slate-700">Separate Page — Work Details</span>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 2: WORK DETAILS (SEPARATE A4 SHEET)                              -->
+            <!-- ===================================================================== -->
+            <section id="resume-page-2" class="resume-page">
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex-1 text-center">
+                            <h2 contenteditable="true" class="text-[20px] font-bold underline uppercase tracking-wide inline-block">WORK DETAILS</h2>
+                        </div>
+                        <button type="button" onclick="addWorkBlock()" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded cursor-pointer shrink-0">
+                            + Add Work Entry
+                        </button>
+                    </div>
+
+                    <div id="work-container" class="space-y-4">
+                        <div class="row-item">
+                            <div class="flex items-start justify-between">
+                                <div contenteditable="true" data-placeholder="1. Company Name" class="font-bold text-[16px] flex-1">1. Unity Small Finance Bank</div>
+                                <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div contenteditable="true" data-placeholder="Date Of Joining:- DD-MM-YYYY To Till Time" class="mt-0.5">Date Of Joining:- 29-10-2024 To Till Time</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 3 DIVIDER & HEADER BADGE                                         -->
+            <!-- ===================================================================== -->
+            <div class="no-print page-gap-divider">
+                <span class="edit-only inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 text-white text-xs font-bold shadow-xs">
+                    <i data-lucide="file" class="w-3.5 h-3.5"></i>
+                    Page 3 of 3
+                </span>
+                <span class="edit-only text-[11px] font-medium text-slate-700">Separate Page — Achievements, Strength, Personal Details & Declaration</span>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- PAGE 3: ACHIEVEMENTS -> DECLARATION & SIGNATURE (SEPARATE A4 SHEET)   -->
+            <!-- ===================================================================== -->
+            <section id="resume-page-3" class="resume-page">
+                <!-- 8. ACHIEVEMENTS -->
+                <div class="mb-7">
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Achievements:-</h2>
+                        <button type="button" onclick="addLineItem('achievements-container', 'numbered-dash')" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                            + Add Line
+                        </button>
+                    </div>
+                    <div id="achievements-container" class="space-y-2">
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="1- Achievement likhein..." class="flex-1">1-District player off cricket.</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="2- Achievement likhein..." class="flex-1">2-Coordinator in college sports fest.</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 9. STRENGTH -->
+                <div class="mb-7">
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Strength:-</h2>
+                        <button type="button" onclick="addLineItem('strength-container', 'numbered-dash')" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                            + Add Line
+                        </button>
+                    </div>
+                    <div id="strength-container" class="space-y-2">
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="1- Strength likhein..." class="flex-1">1-Hard Working</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="2- Strength likhein..." class="flex-1">2-Good learner</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="row-item flex items-start justify-between">
+                            <div contenteditable="true" data-placeholder="3- Strength likhein..." class="flex-1">3-Good team worker</div>
+                            <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10. BOTTOM PERSONAL DETAILS -->
+                <div class="mb-7">
+                    <div class="flex items-center justify-between">
+                        <h2 contenteditable="true" class="section-heading">Personal Details:-</h2>
+                        <button type="button" onclick="addBottomPersonalRow()" class="edit-only text-[11px] font-sans font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded cursor-pointer">
+                            + Add Field
+                        </button>
+                    </div>
+
+                    <table class="kv-table" id="bottom-personal-table">
+                        <tbody id="bottom-personal-tbody">
+                            <tr class="row-item">
+                                <td class="w-[30%] sm:w-[25%]"><div contenteditable="true">Name</div></td>
+                                <td class="w-[70%] sm:w-[75%] relative">
+                                    <div contenteditable="true" data-placeholder=": APNA NAAM" class="pr-6">: SANJAY MELKA</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">Date of Birth</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder=": DD/MM/YYYY" class="pr-6">: 14/02/2004</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">Father's Name</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder=": Father's Name" class="pr-6">: Mr. Babu Lal Melka</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">Mother's Name</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder=": Mother's Name" class="pr-6">: Mrs. Chandi Devi</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">Gender</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder=": Male / Female" class="pr-6">: Male</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="row-item">
+                                <td><div contenteditable="true">Marrital</div></td>
+                                <td class="relative">
+                                    <div contenteditable="true" data-placeholder=": Unmarried / Married" class="pr-6">: Unmarried</div>
+                                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- EXTRA CUSTOM SECTIONS CONTAINER -->
+                <div id="extra-sections-container" class="space-y-5 mb-6"></div>
+
+                <!-- 11. DECLARATION & SIGNATURE -->
+                <div class="mt-8">
+                    <h2 contenteditable="true" class="section-heading uppercase">DECLARATION:</h2>
+                    <p contenteditable="true" data-placeholder="Declaration text..." class="text-justify mb-3">
+                        I hereby Declare that the above-mentioned Information are true and correct to the best of my knowledge and belief. I assure to give my best performance and utilize my skills to the fullest.
+                    </p>
+
+                    <div class="flex justify-between items-start pt-1">
+                        <div class="space-y-1.5">
+                            <div>
+                                <span contenteditable="true" class="font-normal">Date :- </span>
+                                <span contenteditable="true" data-placeholder="DD/MM/YYYY" class="px-1"></span>
+                            </div>
+                            <div>
+                                <span contenteditable="true" class="font-normal">Place :- </span>
+                                <span contenteditable="true" data-placeholder="City" class="px-1"></span>
+                            </div>
+                        </div>
+                        <div class="text-right pt-0.5">
+                            <div contenteditable="true" data-placeholder="APNA NAAM" class="font-bold uppercase">SANJAY MELKA</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- STICKY BOTTOM FORMATTING TOOLBAR (Hidden in Print & Download Preview) -->
+    <div class="no-print edit-only fixed bottom-0 inset-x-0 sm:bottom-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 bg-white border-t sm:border border-slate-300 sm:rounded-2xl px-2.5 py-2 shadow-xl flex items-center justify-start sm:justify-center gap-1 overflow-x-auto max-w-full">
+        <!-- Bold / Italic / Underline -->
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('bold')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 active:bg-blue-100 text-slate-900 font-bold text-xs transition-colors cursor-pointer shrink-0" title="Bold">
+            B
+        </button>
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('italic')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 active:bg-blue-100 text-slate-900 italic font-serif text-xs transition-colors cursor-pointer shrink-0" title="Italic">
+            I
+        </button>
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('underline')" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 active:bg-blue-100 text-slate-900 underline text-xs transition-colors cursor-pointer shrink-0" title="Underline">
+            U
+        </button>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <!-- Font Size (- / +) -->
+        <button type="button" onmousedown="event.preventDefault(); adjustFontSize(-1)" class="px-2 py-1.5 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-colors cursor-pointer shrink-0" title="Decrease Font Size">
+            A-
+        </button>
+        <button type="button" onmousedown="event.preventDefault(); adjustFontSize(1)" class="px-2 py-1.5 rounded-lg hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-colors cursor-pointer shrink-0" title="Increase Font Size">
+            A+
+        </button>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <!-- Align Left / Center / Right -->
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('justifyLeft')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0" title="Align Left">
+            <i data-lucide="align-left" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('justifyCenter')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0" title="Align Center">
+            <i data-lucide="align-center" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onmousedown="event.preventDefault(); applyCommand('justifyRight')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0" title="Align Right">
+            <i data-lucide="align-right" class="w-4 h-4"></i>
+        </button>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <!-- Text Color Picker -->
+        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer shrink-0" title="Text Color">
+            <span>A</span>
+            <input type="color" value="#000000" onchange="applyTextColor(this.value)" class="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer">
+        </label>
+
+        <div class="h-5 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
+
+        <!-- Add Photo & Add Section -->
+        <button type="button" onclick="triggerPhotoUpload()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold transition-colors cursor-pointer shrink-0" title="Photo Dalein / Badlein">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+            <span>Add Photo</span>
+        </button>
+        <button type="button" onclick="openSectionModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold transition-colors cursor-pointer shrink-0" title="Add Section on Page 3">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Add Section</span>
+        </button>
+    </div>
+
+    <!-- CONFIRMATION MODAL (Clear All / Reset Default) -->
+    <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-4">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900">Confirm</h3>
+            <p id="modal-body" class="text-xs text-slate-600 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD SECTION MODAL -->
+    <div id="section-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Add New Section (Page 3)</h3>
+                <button type="button" onclick="closeSectionModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Section Heading</label>
+                <input type="text" id="custom-sec-heading" placeholder="e.g., Languages Known:-" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeSectionModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmAddSection()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+                    Add Section
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'sanjay_3page_resume_editor_v1';
+        let initialTemplateHTML = '';
+        let saveDebounce = null;
+        let isDownloadPreview = false;
+
+        // Initialize 3-page stack & restore localStorage if available
+        window.addEventListener('DOMContentLoaded', () => {
+            const stack = document.getElementById('pages-stack');
+            initialTemplateHTML = stack.innerHTML;
+
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved && saved.trim().length > 100 && saved.includes('resume-page-3')) {
+                    stack.innerHTML = saved;
+                }
+            } catch (err) {
+                console.warn('localStorage unavailable:', err);
+            }
+
+            syncPhotoBoxUI();
+            syncEditableState();
+            lucide.createIcons();
+            stack.addEventListener('input', scheduleAutoSave);
+        });
+
+        // ==========================================
+        // PASSPORT PHOTO BOX UPLOAD & REMOVE LOGIC
+        // ==========================================
+        function triggerPhotoUpload() {
+            if (isDownloadPreview) return;
+            const input = document.getElementById('photo-file-input');
+            if (input) input.click();
+        }
+
+        function handlePhotoFileChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const imgEl = document.getElementById('passport-photo-img');
+                if (imgEl && e.target && e.target.result) {
+                    imgEl.src = e.target.result;
+                    syncPhotoBoxUI();
+                    scheduleAutoSave();
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removePassportPhoto(event) {
+            if (event) event.stopPropagation();
+            const imgEl = document.getElementById('passport-photo-img');
+            if (imgEl) {
+                imgEl.removeAttribute('src');
+                imgEl.src = '';
+            }
+            syncPhotoBoxUI();
+            scheduleAutoSave();
+        }
+
+        function syncPhotoBoxUI() {
+            const imgEl = document.getElementById('passport-photo-img');
+            const placeholderEl = document.getElementById('photo-placeholder');
+            const removeBtn = document.getElementById('photo-remove-btn');
+            if (!imgEl || !placeholderEl || !removeBtn) return;
+
+            const srcAttr = imgEl.getAttribute('src');
+            const hasPhoto = Boolean(srcAttr && srcAttr.startsWith('data:image'));
+
+            if (hasPhoto) {
+                imgEl.classList.remove('hidden');
+                placeholderEl.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                placeholderEl.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        // Toggle Download / Print Preview mode across all 3 separate pages
+        function toggleDownloadPreview() {
+            isDownloadPreview = !isDownloadPreview;
+            document.body.classList.toggle('preview-active', isDownloadPreview);
+
+            const banner = document.getElementById('preview-banner');
+            const label = document.getElementById('preview-label');
+            const hint = document.getElementById('mode-hint');
+            const iconEl = document.getElementById('preview-icon');
+
+            if (isDownloadPreview) {
+                if (document.activeElement) document.activeElement.blur();
+                banner.classList.remove('hidden');
+                label.textContent = 'Back to Edit Mode';
+                hint.textContent = '3-Page Download Preview chalu hai — Page 1, 2 aur 3 alag-alag dikh rahe hain';
+                iconEl.setAttribute('data-lucide', 'pencil');
+            } else {
+                banner.classList.add('hidden');
+                label.textContent = 'Download / Print Preview';
+                hint.textContent = 'Teeno pages alag-alag hain — click karke edit karein ya Download Preview dekhein';
+                iconEl.setAttribute('data-lucide', 'eye');
+            }
+
+            syncEditableState();
+            lucide.createIcons();
+        }
+
+        function syncEditableState() {
+            document.querySelectorAll('#pages-stack [contenteditable]').forEach(el => {
+                el.setAttribute('contenteditable', isDownloadPreview ? 'false' : 'true');
+            });
+        }
+
+        function scheduleAutoSave() {
+            if (isDownloadPreview) return;
+            const badge = document.getElementById('save-badge');
+            badge.textContent = 'Saving...';
+            badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+
+            clearTimeout(saveDebounce);
+            saveDebounce = setTimeout(() => {
+                try {
+                    const stack = document.getElementById('pages-stack');
+                    localStorage.setItem(STORAGE_KEY, stack.innerHTML);
+                    badge.textContent = 'Saved';
+                    badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                } catch (err) {
+                    badge.textContent = 'Ready';
+                }
+            }, 350);
+        }
+
+        // ==========================================
+        // TABLE & LINE ITEM ADD / REMOVE FUNCTIONS
+        // ==========================================
+        function addTopPersonalRow() {
+            const tbody = document.getElementById('top-personal-tbody');
+            const tr = document.createElement('tr');
+            tr.className = 'row-item';
+            tr.innerHTML = `
+                <td class="font-bold"><div contenteditable="true">Field:-</div></td>
+                <td class="relative">
+                    <div contenteditable="true" data-placeholder="Enter value" class="pr-6">Details here</div>
+                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            lucide.createIcons();
+            scheduleAutoSave();
+            tr.querySelector('td:nth-child(2) div').focus();
+        }
+
+        function addBottomPersonalRow() {
+            const tbody = document.getElementById('bottom-personal-tbody');
+            const tr = document.createElement('tr');
+            tr.className = 'row-item';
+            tr.innerHTML = `
+                <td><div contenteditable="true">Nationality</div></td>
+                <td class="relative">
+                    <div contenteditable="true" data-placeholder=": Value" class="pr-6">: Indian</div>
+                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Remove">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            lucide.createIcons();
+            scheduleAutoSave();
+            tr.querySelector('td:nth-child(2) div').focus();
+        }
+
+        function addQualificationRow() {
+            const tbody = document.getElementById('edu-tbody');
+            const nextSr = tbody.querySelectorAll('tr').length + 1;
+            const tr = document.createElement('tr');
+            tr.className = 'row-item';
+            tr.innerHTML = `
+                <td><div contenteditable="true">${nextSr}</div></td>
+                <td><div contenteditable="true" data-placeholder="Degree">M.A</div></td>
+                <td><div contenteditable="true" data-placeholder="Board/Univ">M.D.S.U</div></td>
+                <td class="relative">
+                    <div contenteditable="true" data-placeholder="Year">2026</div>
+                    <button type="button" onclick="removeRow(this)" class="edit-only row-del-btn absolute right-1 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700 cursor-pointer" title="Delete Row">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            lucide.createIcons();
+            scheduleAutoSave();
+            tr.querySelector('td:nth-child(2) div').focus();
+        }
+
+        function removeLastQualificationRow() {
+            const tbody = document.getElementById('edu-tbody');
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length > 1) {
+                rows[rows.length - 1].remove();
+                scheduleAutoSave();
+            }
+        }
+
+        function removeRow(btn) {
+            const tr = btn.closest('tr');
+            if (tr) {
+                tr.remove();
+                scheduleAutoSave();
+            }
+        }
+
+        function addLineItem(containerId, style) {
+            const container = document.getElementById(containerId);
+            const count = container.querySelectorAll('.row-item').length + 1;
+            const prefix = style === 'numbered-dash' ? `${count}- ` : '• ';
+            const div = document.createElement('div');
+            div.className = 'row-item flex items-start justify-between';
+            div.innerHTML = `
+                <div contenteditable="true" data-placeholder="Yahan likhein..." class="flex-1">${prefix}New item</div>
+                <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            scheduleAutoSave();
+            div.querySelector('[contenteditable]').focus();
+        }
+
+        function addWorkBlock() {
+            const container = document.getElementById('work-container');
+            const count = container.querySelectorAll('.row-item').length + 1;
+            const div = document.createElement('div');
+            div.className = 'row-item';
+            div.innerHTML = `
+                <div class="flex items-start justify-between">
+                    <div contenteditable="true" data-placeholder="Company Name" class="font-bold text-[16px] flex-1">${count}. Company / Organization Name</div>
+                    <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-rose-500 hover:text-rose-700 px-1 cursor-pointer" title="Remove">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div contenteditable="true" data-placeholder="Date Of Joining" class="mt-0.5">Date Of Joining:- 01-01-2025 To Till Time</div>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            scheduleAutoSave();
+            div.querySelector('[contenteditable]').focus();
+        }
+
+        function removeBlock(btn) {
+            const item = btn.closest('.row-item');
+            if (item) {
+                item.remove();
+                scheduleAutoSave();
+            }
+        }
+
+        // ==========================================
+        // CUSTOM SECTION MODAL (ON PAGE 3)
+        // ==========================================
+        function openSectionModal() {
+            document.getElementById('custom-sec-heading').value = '';
+            document.getElementById('section-modal').classList.remove('hidden');
+            document.getElementById('custom-sec-heading').focus();
+        }
+
+        function closeSectionModal() {
+            document.getElementById('section-modal').classList.add('hidden');
+        }
+
+        function confirmAddSection() {
+            const heading = document.getElementById('custom-sec-heading').value.trim() || 'Languages Known:-';
+            const container = document.getElementById('extra-sections-container');
+            const div = document.createElement('div');
+            div.className = 'row-item';
+            div.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <h2 contenteditable="true" class="section-heading">${heading}</h2>
+                    <button type="button" onclick="removeBlock(this)" class="edit-only row-del-btn text-[11px] font-sans text-rose-600 bg-rose-50 px-2 py-0.5 rounded cursor-pointer">
+                        Remove Section
+                    </button>
+                </div>
+                <div contenteditable="true" data-placeholder="Enter details here...">1- Hindi & English</div>
+            `;
+            container.appendChild(div);
+            closeSectionModal();
+            scheduleAutoSave();
+        }
+
+        // ==========================================
+        // RICH TEXT FORMATTING COMMANDS
+        // ==========================================
+        function applyCommand(cmd) {
+            document.execCommand(cmd, false, null);
+            scheduleAutoSave();
+        }
+
+        function applyTextColor(color) {
+            document.execCommand('foreColor', false, color);
+            scheduleAutoSave();
+        }
+
+        function adjustFontSize(delta) {
+            const sel = window.getSelection();
+            if (!sel.rangeCount) return;
+            let node = sel.anchorNode;
+            if (node && node.nodeType === 3) node = node.parentElement;
+            const target = node ? node.closest('[contenteditable="true"]') : null;
+            if (target) {
+                const current = parseFloat(window.getComputedStyle(target).fontSize) || 15;
+                const next = Math.min(28, Math.max(11, current + delta));
+                target.style.fontSize = next + 'px';
+                scheduleAutoSave();
+            }
+        }
+
+        // ==========================================
+        // CLEAR ALL SAMPLE DATA / RESET DEFAULT
+        // ==========================================
+        function openModal(type) {
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            const btn = document.getElementById('modal-confirm-btn');
+
+            if (type === 'clear') {
+                title.textContent = 'Clear All Sample Data?';
+                body.textContent = 'Teeno pages ke sabhi sample values (Naam, Email, Phone, Address, Degree, Work Details, Achievements, etc.) khali ho jayenge taaki aap apni details bhar sakein.';
+                btn.textContent = 'Yes, Clear All';
+                btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer';
+                btn.onclick = () => {
+                    clearSampleData();
+                    closeModal();
+                };
+            } else {
+                title.textContent = 'Reset to Default Sample?';
+                body.textContent = 'Original 3-page sample resume wapas aa jayega aur aapke kiye hue changes reset ho jayenge.';
+                btn.textContent = 'Yes, Reset Sample';
+                btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer';
+                btn.onclick = () => {
+                    const stack = document.getElementById('pages-stack');
+                    stack.innerHTML = initialTemplateHTML;
+                    syncPhotoBoxUI();
+                    syncEditableState();
+                    lucide.createIcons();
+                    scheduleAutoSave();
+                    closeModal();
+                };
+            }
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function clearSampleData() {
+            document.querySelectorAll('#top-personal-tbody tr td:nth-child(2) [contenteditable]').forEach(el => el.innerHTML = '');
+            document.querySelectorAll('#edu-tbody tr td:not(:first-child) [contenteditable]').forEach(el => el.innerHTML = '');
+            document.querySelectorAll('#skills-container [contenteditable]').forEach((el, i) => el.innerHTML = `${i + 1}- `);
+            document.querySelectorAll('#hobbies-container [contenteditable]').forEach(el => el.innerHTML = '• ');
+            document.querySelectorAll('#work-container [contenteditable]').forEach(el => el.innerHTML = '');
+            document.querySelectorAll('#achievements-container [contenteditable]').forEach((el, i) => el.innerHTML = `${i + 1}- `);
+            document.querySelectorAll('#strength-container [contenteditable]').forEach((el, i) => el.innerHTML = `${i + 1}- `);
+            document.querySelectorAll('#bottom-personal-tbody tr td:nth-child(2) [contenteditable]').forEach(el => el.innerHTML = ': ');
+            const sigName = document.querySelector('#resume-page-3 > div:last-child .text-right [contenteditable]');
+            if (sigName) sigName.innerHTML = '';
+            removePassportPhoto();
+
+            scheduleAutoSave();
+        }
+
+        // ==========================================
+        // EXPORT: STRICT 3-PAGE PDF & WORD (.DOC)
+        // ==========================================
+        function downloadPDF() {
+            if (document.activeElement) {
+                document.activeElement.blur();
+            }
+            window.print();
+        }
+
+        function cleanPageClone(pageEl, isFirstPage, isLastPage) {
+            const clone = pageEl.cloneNode(true);
+
+            // Strip all edit-only buttons, placeholders, and contenteditable attributes
+            clone.querySelectorAll('.no-print, .edit-only, #photo-placeholder, #photo-remove-btn, #photo-file-input').forEach(el => el.remove());
+            clone.querySelectorAll('[contenteditable]').forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.removeAttribute('data-placeholder');
+                el.style.outline = 'none';
+                el.style.background = 'transparent';
+            });
+
+            // On Page 1: convert top flex layout (Personal Details + Photo Box) into clean Word table
+            if (isFirstPage) {
+                const topFlex = clone.children[1];
+                if (topFlex && topFlex.classList.contains('flex')) {
+                    const leftSection = topFlex.children[0];
+                    const photoImg = topFlex.querySelector('#passport-photo-img');
+                    const photoSrc = photoImg ? photoImg.getAttribute('src') : '';
+                    const hasPhoto = Boolean(photoSrc && photoSrc.startsWith('data:image'));
+
+                    const photoCellContent = hasPhoto
+                        ? `<img src="${photoSrc}" width="112" height="140" style="width:112px; height:140px; display:block;" />`
+                        : `<div style="width:112px; height:140px;">&nbsp;</div>`;
+
+                    const topLayoutTable = document.createElement('table');
+                    topLayoutTable.style.width = '100%';
+                    topLayoutTable.style.borderCollapse = 'collapse';
+                    topLayoutTable.style.marginBottom = '10pt';
+                    topLayoutTable.innerHTML = `
+                        <tr>
+                            <td style="width:74%; vertical-align:top; border:none; padding:0 12pt 0 0;">
+                                ${leftSection.innerHTML}
+                            </td>
+                            <td style="width:26%; vertical-align:bottom; text-align:right; border:none; padding:0;">
+                                <table style="border-collapse:collapse; margin-left:auto;">
+                                    <tr>
+                                        <td style="width:112px; height:140px; border:1.5pt solid #000000; padding:0; text-align:center; vertical-align:middle;">
+                                            ${photoCellContent}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    `;
+                    topFlex.replaceWith(topLayoutTable);
+                }
+
+                const headerDiv = clone.firstElementChild;
+                if (headerDiv) {
+                    headerDiv.style.textAlign = 'center';
+                    headerDiv.style.marginBottom = '14px';
+                }
+            }
+
+            // Convert flex rows into clean blocks for Word
+            clone.querySelectorAll('.row-item.flex').forEach(row => {
+                row.style.display = 'block';
+                row.style.marginBottom = isLastPage ? '6pt' : '2px';
+            });
+
+            // On Page 3: convert Declaration footer (Date/Place left + Signature right) into 2-col table
+            if (isLastPage) {
+                const declSection = clone.lastElementChild;
+                if (declSection) {
+                    const flexFooter = declSection.querySelector('.flex.justify-between');
+                    if (flexFooter) {
+                        const leftHtml = flexFooter.children[0].innerHTML;
+                        const rightHtml = flexFooter.children[1].innerHTML;
+                        const footerTable = document.createElement('table');
+                        footerTable.style.width = '100%';
+                        footerTable.style.borderCollapse = 'collapse';
+                        footerTable.style.marginTop = '8pt';
+                        footerTable.innerHTML = `
+                            <tr>
+                                <td style="width:60%; vertical-align:top; border:none; padding:0;">${leftHtml}</td>
+                                <td style="width:40%; vertical-align:top; text-align:right; font-weight:bold; border:none; padding:0;">${rightHtml}</td>
+                            </tr>
+                        `;
+                        flexFooter.replaceWith(footerTable);
+                    }
+                }
+            }
+
+            return clone.innerHTML;
+        }
+
+        function downloadWordDoc() {
+            const p1 = cleanPageClone(document.getElementById('resume-page-1'), true, false);
+            const p2 = cleanPageClone(document.getElementById('resume-page-2'), false, false);
+            const p3 = cleanPageClone(document.getElementById('resume-page-3'), false, true);
+
+            const wordDocument = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                      xmlns:w='urn:schemas-microsoft-com:office:word'
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Resume (3 Pages)</title>
+                    <style>
+                        @page {
+                            size: A4 portrait;
+                            margin: 16mm 18mm 16mm 18mm;
+                        }
+                        body {
+                            font-family: 'Times New Roman', Times, serif;
+                            font-size: 11.5pt;
+                            line-height: 1.45;
+                            color: #000000;
+                        }
+                        .word-page-3 {
+                            font-size: 12.5pt;
+                            line-height: 1.72;
+                        }
+                        .word-page-3 .section-heading {
+                            font-size: 13.5pt;
+                            margin-top: 14pt;
+                            margin-bottom: 6pt;
+                        }
+                        .word-page-3 .kv-table td {
+                            padding: 5pt 4pt;
+                        }
+                        .section-heading {
+                            font-size: 12.5pt;
+                            font-weight: bold;
+                            text-decoration: underline;
+                            margin-top: 10pt;
+                            margin-bottom: 4pt;
+                        }
+                        .top-kv-table, .kv-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 8pt;
+                        }
+                        .top-kv-table td, .kv-table td {
+                            border: none;
+                            padding: 2pt 4pt;
+                            vertical-align: top;
+                        }
+                        .edu-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 4pt;
+                            margin-bottom: 10pt;
+                        }
+                        .edu-table th, .edu-table td {
+                            border: 1px solid #000000;
+                            padding: 4pt 6pt;
+                            text-align: center;
+                            vertical-align: middle;
+                        }
+                        .edu-table th {
+                            font-weight: bold;
+                        }
+                        p {
+                            margin-top: 2pt;
+                            margin-bottom: 10pt;
+                            text-align: justify;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="word-page-1">${p1}</div>
+                    <br clear="all" style="mso-special-character:line-break;page-break-before:always" />
+                    <div class="word-page-2">${p2}</div>
+                    <br clear="all" style="mso-special-character:line-break;page-break-before:always" />
+                    <div class="word-page-3">${p3}</div>
+                </body>
+                </html>
+            `;
+
+            const nameEl = document.querySelector('#top-personal-tbody tr:first-child td:nth-child(2) div');
+            const rawName = (nameEl && nameEl.textContent.trim()) ? nameEl.textContent.trim().replace(/\s+/g, '_') : 'My';
+            const fileName = `${rawName}_RESUME.doc`;
+
+            const blob = new Blob(['\ufeff', wordDocument], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

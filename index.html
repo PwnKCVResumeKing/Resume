@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pwn K Resume — 3-Page Direct Resume Editor</title>
+  <title>Pwn K CV Resume King — 3-Page Resume Builder &amp; Sample CV</title>
+  <meta name="description" content="Pwn K CV Resume King — कुछ ही मिनटों में अपना प्रोफेशनल 3-पेज रिज़्यूम और CV बनाएं, एडिट करें, ड्रैग एंड ड्रॉप करें और PDF, Print या Word (.doc) में सेव करें।" />
+  <meta name="keywords" content="Pwn K CV Resume King, Pwn K Resume, Resume Builder, CV Maker, 3 Page Resume PDF, Free Resume Maker" />
+  <meta property="og:title" content="Pwn K CV Resume King — 3-Page Resume Builder &amp; Sample CV" />
+  <meta property="og:description" content="Pwn K CV Resume King पर 3-पेज रिज़्यूम सैंपल PDF देखें या सीधे अपना रिज़्यूम एडिट करके PDF, Print और Word में डाउनलोड करें।" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    /* Global base styles */
     * {
       box-sizing: border-box;
       font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
@@ -17,11 +21,11 @@
       background-color: #f1f5f9;
       color: #0f172a;
       margin: 0;
-      padding-bottom: 40px;
+      padding-bottom: 48px;
       overflow-x: hidden;
     }
 
-    /* Direct inline editable text styling */
+    /* Inline editable styling in editor */
     [contenteditable="true"] {
       outline: none;
       border-radius: 4px;
@@ -39,27 +43,30 @@
       box-shadow: 0 0 0 2px #4f46e5;
     }
 
-    /* 3-Page Resume Sheet Styling */
+    /* Strict 3-Page A4 Resume Sheet in Editor */
     .resume-page {
       width: 100%;
       max-width: 794px;
-      min-height: 1040px;
-      background: #ffffff;
+      min-height: 1122px;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
       margin: 0 auto 24px auto;
-      padding: 36px 40px;
+      padding: 36px 42px;
       border: 1px solid #cbd5e1;
+      border-top: 5px solid #1e293b;
       border-radius: 12px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
       position: relative;
+      box-sizing: border-box;
     }
 
     @media (max-width: 640px) {
       .resume-page {
-        padding: 20px 14px;
+        padding: 20px 15px;
         min-height: auto;
       }
     }
 
+    /* Resume table styling */
     .resume-table {
       width: 100%;
       border-collapse: collapse;
@@ -68,39 +75,41 @@
     .resume-table th,
     .resume-table td {
       border: 1px solid #334155;
-      padding: 7px 10px;
+      padding: 8px 10px;
       text-align: center;
       font-size: 14px;
     }
 
     .resume-table th {
-      background-color: #f1f5f9;
+      background-color: #eef2ff;
       font-weight: 800;
       color: #0f172a;
     }
 
-    /* Sample PDF Paper Sheet */
+    /* Sample PDF A4 Paper Sheet */
     .pdf-paper-sheet {
       width: 100%;
       max-width: 794px;
-      min-height: 1000px;
-      background: #ffffff;
+      min-height: 1122px;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
       color: #0f172a;
       margin: 0 auto 24px auto;
-      padding: 36px 40px;
-      border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      padding: 36px 42px;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
       border: 1px solid #cbd5e1;
+      border-top: 5px solid #1e293b;
+      box-sizing: border-box;
     }
 
     @media (max-width: 640px) {
       .pdf-paper-sheet {
-        padding: 20px 14px;
+        padding: 20px 15px;
         min-height: auto;
       }
     }
 
-    /* Top Anchored Header + Formatting Strip */
+    /* Sticky Top Navbar & Formatting Toolbar */
     #topHeaderStack {
       position: fixed;
       top: 0;
@@ -118,7 +127,7 @@
     }
 
     .fmt-btn {
-      min-width: 36px;
+      min-width: 34px;
       height: 34px;
       padding: 0 10px;
       border-radius: 8px;
@@ -151,7 +160,7 @@
       color: #ffffff;
     }
 
-    /* Drag & Drop System */
+    /* Drag & Drop Handles and Indicators */
     .drag-handle {
       display: inline-flex;
       align-items: center;
@@ -174,11 +183,6 @@
       cursor: grabbing;
       background: #4f46e5;
       color: #ffffff;
-    }
-
-    body.dnd-disabled .drag-handle,
-    body.dnd-disabled .floating-drag-bar {
-      display: none !important;
     }
 
     .dnd-section {
@@ -208,9 +212,9 @@
     .floating-textbox {
       position: absolute;
       z-index: 30;
-      min-width: 160px;
+      min-width: 165px;
       max-width: 90%;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       border: 1.5px dashed #6366f1;
       border-radius: 10px;
       padding: 6px 10px;
@@ -234,56 +238,38 @@
       user-select: none;
     }
 
-    /* Clean 3-Page Print / PDF Export */
-    body.pdf-exporting .no-print,
-    body.pdf-exporting .edit-only,
-    body.pdf-exporting .drag-handle,
-    body.pdf-exporting .floating-drag-bar {
-      display: none !important;
+    /* Desktop Top-Right Passport Photo Positioning */
+    @media (min-width: 640px) {
+      .personal-photo-grid {
+        display: block;
+        position: relative;
+        padding-right: 132px;
+        min-height: 134px;
+      }
+
+      .personal-photo-slot {
+        position: absolute;
+        top: 2px;
+        right: 0;
+      }
     }
 
-    body.pdf-exporting .resume-page {
-      width: 794px !important;
-      max-width: 794px !important;
-      min-height: 1110px !important;
-      margin: 0 auto !important;
-      padding: 36px 42px !important;
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-
-    body.pdf-exporting .personal-photo-grid {
-      display: block !important;
-      position: relative !important;
-      padding-right: 132px !important;
-      min-height: 134px !important;
-    }
-
-    body.pdf-exporting .personal-photo-slot {
-      position: absolute !important;
-      top: 2px !important;
-      right: 0 !important;
-    }
-
-    body.pdf-exporting .floating-textbox {
-      border: none !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      padding: 0 !important;
-    }
-
-    body.pdf-exporting [contenteditable="true"] {
-      padding: 0 !important;
-      box-shadow: none !important;
+    /* Strict 3-Page Full-Bleed A4 Print Rules */
+    @page {
+      size: A4 portrait;
+      margin: 0;
     }
 
     @media print {
+      html,
       body {
+        width: 210mm !important;
+        height: auto !important;
         background: #ffffff !important;
-        padding-top: 0 !important;
-        padding-bottom: 0 !important;
+        padding: 0 !important;
         margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       .no-print,
@@ -299,32 +285,47 @@
         display: none !important;
       }
 
-      #builderView {
+      #editorView {
         display: block !important;
         padding: 0 !important;
         margin: 0 !important;
-        max-width: 100% !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+      }
+
+      #editorView main,
+      #resumeDocument {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
       }
 
       .resume-page {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-height: 274mm !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        height: 297mm !important;
+        max-height: 297mm !important;
+        min-height: 297mm !important;
+        overflow: hidden !important;
         margin: 0 !important;
-        padding: 12mm 14mm !important;
+        padding: 13mm 15mm !important;
         border: none !important;
+        border-top: 4px solid #1e293b !important;
         border-radius: 0 !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
         page-break-after: always;
         break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
 
       .resume-page:last-of-type {
-        page-break-after: auto;
-        break-after: auto;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
 
-      /* Desktop/Print side-by-side Personal Details + Top-Right Photo */
       .personal-photo-grid {
         display: block !important;
         position: relative !important;
@@ -348,134 +349,133 @@
       [contenteditable="true"] {
         padding: 0 !important;
         box-shadow: none !important;
-      }
-    }
-
-    @media (min-width: 640px) {
-      .personal-photo-grid {
-        display: block;
-        position: relative;
-        padding-right: 132px;
-        min-height: 134px;
-      }
-
-      .personal-photo-slot {
-        position: absolute;
-        top: 2px;
-        right: 0;
+        background: transparent !important;
       }
     }
   </style>
 </head>
 <body class="pt-[58px]">
 
-  <!-- ==================== TOP ANCHORED NAVBAR + FORMATTING STRIP ==================== -->
+  <!-- ==================== 1. STICKY TOP NAVIGATION & FORMATTING BAR ==================== -->
   <div id="topHeaderStack" class="no-print">
     <header class="text-white">
       <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
         <!-- Brand Logo -->
-        <div onclick="showHome()" class="flex items-center gap-2.5 cursor-pointer shrink-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center font-black text-white text-base sm:text-lg shadow-md">
+        <button type="button" onclick="switchView('home')" class="flex items-center gap-2.5 cursor-pointer shrink-0 text-left bg-transparent border-0 p-0">
+          <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center font-black text-white text-base sm:text-lg shadow-md">
             PKR
-          </div>
-          <div>
-            <span class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent block leading-tight">
-              Pwn K Resume
-            </span>
-          </div>
-        </div>
+          </span>
+          <span class="text-sm sm:text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent block leading-tight">
+            Pwn K CV Resume King
+          </span>
+        </button>
 
-        <!-- Top Quick Navigation -->
-        <nav class="flex items-center gap-1.5 sm:gap-2.5">
-          <button id="navHomeBtn" onclick="showHome()"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white cursor-pointer">
+        <!-- Top Navigation Buttons: Home, Sample PDF View, Create Resume -->
+        <nav class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" id="navHomeBtn" onclick="switchView('home')"
+            class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white cursor-pointer">
             Home
           </button>
-          <button id="navBuilderBtn" onclick="showBuilder()"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
-            रिज़्यूम बनाएं
+          <button type="button" id="navSampleBtn" onclick="switchView('sample')"
+            class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+            Sample PDF View
+          </button>
+          <button type="button" id="navEditorBtn" onclick="switchView('editor')"
+            class="px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+            Create Resume
           </button>
         </nav>
       </div>
     </header>
 
-    <!-- Top Formatting Strip (Only B, U, Highlight, A+, A-, Color) -->
+    <!-- Sticky Formatting Toolbar (Visible in Editor View) -->
     <div id="topFormatBar" class="hidden py-2 px-3">
-      <div class="max-w-4xl mx-auto flex items-center gap-1.5 overflow-x-auto">
+      <div class="max-w-5xl mx-auto flex items-center gap-1.5 overflow-x-auto">
         <button type="button" id="fmtBoldBtn"
-          onmousedown="event.preventDefault(); applyRichFormat('bold')"
-          ontouchstart="event.preventDefault(); applyRichFormat('bold')"
+          onmousedown="event.preventDefault(); toggleFormat('bold')"
           class="fmt-btn font-black shrink-0" title="Bold">
           B
         </button>
 
         <button type="button" id="fmtUnderlineBtn"
-          onmousedown="event.preventDefault(); applyRichFormat('underline')"
-          ontouchstart="event.preventDefault(); applyRichFormat('underline')"
+          onmousedown="event.preventDefault(); toggleFormat('underline')"
           class="fmt-btn underline shrink-0" title="Underline">
           U
         </button>
 
         <button type="button" id="fmtHighlightBtn"
           onmousedown="event.preventDefault(); toggleHighlight()"
-          ontouchstart="event.preventDefault(); toggleHighlight()"
-          class="fmt-btn shrink-0" title="Highlight (Toggle On / Normal)">
+          class="fmt-btn shrink-0" title="Highlight Toggle">
           <span class="w-3 h-3 rounded-sm bg-yellow-300 border border-yellow-500 inline-block"></span>
           <span>Highlight</span>
         </button>
 
         <button type="button"
           onmousedown="event.preventDefault(); changeFontSize(1)"
-          ontouchstart="event.preventDefault(); changeFontSize(1)"
-          class="fmt-btn text-xs shrink-0" title="Font Size Increase">
+          class="fmt-btn text-xs shrink-0" title="Increase Font Size">
           A+
         </button>
 
         <button type="button"
           onmousedown="event.preventDefault(); changeFontSize(-1)"
-          ontouchstart="event.preventDefault(); changeFontSize(-1)"
-          class="fmt-btn text-xs shrink-0" title="Font Size Decrease">
+          class="fmt-btn text-xs shrink-0" title="Decrease Font Size">
           A-
         </button>
 
-        <button type="button" id="fmtColorBtn"
-          onmousedown="event.preventDefault(); cycleTextColor()"
-          ontouchstart="event.preventDefault(); cycleTextColor()"
-          class="fmt-btn shrink-0" title="Text Color (Cycle & Return to Normal)">
-          <span id="colorSwatchDot" class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400 inline-block"></span>
-          <span id="colorBtnLabel">Color: Normal</span>
+        <!-- Text Color Swatches & Picker -->
+        <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-600 rounded-lg px-2 h-[34px] shrink-0">
+          <button type="button" onmousedown="event.preventDefault(); applyTextColor('#0f172a')" class="w-4 h-4 rounded-full bg-slate-900 border border-white cursor-pointer" title="Black / Default"></button>
+          <button type="button" onmousedown="event.preventDefault(); applyTextColor('#1d4ed8')" class="w-4 h-4 rounded-full bg-blue-600 border border-white cursor-pointer" title="Royal Blue"></button>
+          <button type="button" onmousedown="event.preventDefault(); applyTextColor('#dc2626')" class="w-4 h-4 rounded-full bg-red-600 border border-white cursor-pointer" title="Crimson Red"></button>
+          <button type="button" onmousedown="event.preventDefault(); applyTextColor('#15803d')" class="w-4 h-4 rounded-full bg-green-700 border border-white cursor-pointer" title="Emerald Green"></button>
+          <input type="color" id="textColorPicker" value="#1d4ed8" onchange="applyTextColor(this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer" title="Custom Text Color" />
+        </div>
+
+        <button type="button" onclick="addTextBox()"
+          class="fmt-btn bg-cyan-950 border-cyan-600 text-cyan-200 hover:bg-cyan-900 shrink-0">
+          + Text Box
+        </button>
+
+        <button type="button" onclick="resetSampleData()"
+          class="fmt-btn bg-slate-900 border-slate-600 text-amber-200 hover:bg-slate-800 shrink-0">
+          Reset Sample Data
+        </button>
+
+        <button type="button" onclick="clearSampleData()"
+          class="fmt-btn bg-slate-900 border-slate-600 text-rose-200 hover:bg-slate-800 shrink-0">
+          Clear All
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 1. HOME PAGE (#homeView) ==================== -->
+  <!-- ==================== 2. HOME VIEW (#homeView) ==================== -->
   <section id="homeView" class="min-h-[calc(100vh-58px)] bg-gradient-to-b from-[#0f172a] via-slate-800 to-slate-100 pt-8 sm:pt-14 pb-16 px-4 relative overflow-hidden">
     <div class="absolute top-6 right-8 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute top-24 left-8 w-72 h-72 bg-indigo-600/25 rounded-full blur-3xl pointer-events-none"></div>
 
+    <!-- Hero Card -->
     <div class="max-w-3xl mx-auto bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-11 text-center shadow-2xl border border-white/70 relative z-10">
       <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-indigo-50 border-2 border-indigo-200 shadow-sm mb-6">
         <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-black text-base flex items-center justify-center shadow">
           PKR
         </span>
-        <span class="text-xl sm:text-2xl font-black bg-gradient-to-r from-indigo-800 via-indigo-600 to-cyan-600 bg-clip-text text-transparent">
-          Pwn K Resume
+        <span class="text-lg sm:text-2xl font-black bg-gradient-to-r from-indigo-800 via-indigo-600 to-cyan-600 bg-clip-text text-transparent">
+          Pwn K CV Resume King
         </span>
       </div>
 
       <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-4">
-        कुछ ही मिनटों में अपना प्रोफेशनल रिज़्यूम बनाएं
+        कुछ ही मिनटों में अपना प्रोफेशनल 3-पेज रिज़्यूम बनाएं
       </h1>
 
       <p class="text-slate-600 text-sm sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
-        <strong>Pwn K Resume</strong> पर पहले से तैयार 3-पेज रिज़्यूम सैंपल PDF देखें या सीधे अपना रिज़्यूम एडिट करें — नाम बदलें, टेक्स्ट को <strong>Drag & Drop</strong> करें और PDF या Word में सेव करें।
+        <strong>Pwn K CV Resume King</strong> पर तैयार 3-पेज रिज़्यूम सैंपल PDF देखें या सीधे अपना रिज़्यूम एडिट करें — नाम बदलें, पासपोर्ट फोटो लगाएं, टेक्स्ट को <strong>Drag &amp; Drop</strong> करें और PDF, Print या Word (.doc) में सेव करें।
       </p>
 
-      <!-- Two Main Buttons in Required Order -->
+      <!-- Action Buttons: View Sample PDF & Open Editor -->
       <div class="max-w-md mx-auto flex flex-col gap-3.5">
-        <!-- 1. Above: 3-Page Sample PDF Preview -->
-        <button onclick="showSamplePdf()"
+        <button type="button" onclick="switchView('sample')"
           class="w-full flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-50 to-amber-50 hover:from-rose-100 hover:to-amber-100 border-2 border-rose-300 text-rose-900 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 active:scale-98 transition-all cursor-pointer">
           <div class="flex items-center gap-3 text-left">
             <span class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs tracking-wider shadow-sm shrink-0">
@@ -483,135 +483,180 @@
             </span>
             <div>
               <div class="text-sm sm:text-base font-extrabold text-rose-950 leading-snug">
-                👁️ रिज़्यूम बनकर कैसा दिखेगा देखें (3-Page Sample PDF)
+                👁️ Sample PDF View देखें
               </div>
               <div class="text-xs font-semibold text-rose-700">
-                3-पेज तैयार रिज़्यूम प्रीव्यू देखें
+                तैयार 3-पेज सैंपल रिज़्यूम प्रीव्यू खोलें
               </div>
             </div>
           </div>
           <span class="text-lg font-black text-rose-600 shrink-0">→</span>
         </button>
 
-        <!-- 2. Below: Create Resume -->
-        <button onclick="showBuilder()"
+        <button type="button" onclick="switchView('editor')"
           class="w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl text-lg sm:text-xl font-extrabold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-xl shadow-indigo-500/35 hover:shadow-indigo-500/50 transform hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer">
-          <span>✨ रिज़्यूम बनाएं</span>
+          <span>✨ Create Resume (3-Page Editor)</span>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
           </svg>
         </button>
       </div>
     </div>
+
+    <!-- 3-Card Feature Overview -->
+    <div class="max-w-4xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10">
+      <div class="bg-white/95 rounded-2xl p-5 shadow-lg border border-slate-200">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black text-lg mb-3">
+          ✏️
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900 mb-1.5">Direct Tap-to-Edit &amp; Drag</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          सीधे पेज पर टैप करके लिखें, नई लाइन या टेबल रो जोड़ें और <span class="font-bold text-indigo-700">⋮⋮</span> हैंडल से ऊपर-नीचे सेट करें।
+        </p>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-5 shadow-lg border border-slate-200">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-lg mb-3">
+          🪪
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900 mb-1.5">Top-Right Photo &amp; Toolbar</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          टॉप-राइट पासपोर्ट फोटो बॉक्स और ऊपर फिक्स फॉर्मेटिंग बार से <strong>Bold, Underline, Highlight, A+/A-</strong> और रंग चुनें।
+        </p>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-5 shadow-lg border border-slate-200">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-lg mb-3">
+          📄
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900 mb-1.5">Full-Page PDF, Print &amp; Word</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          प्रीव्यू जैसा सुंदर और भरा-भरा 3-पेज <strong>Download PDF</strong> करें, <strong>Print</strong> निकालें या <strong>Download Word (.doc)</strong> सेव करें।
+        </p>
+      </div>
+    </div>
   </section>
 
-  <!-- ==================== 2. 3-PAGE SAMPLE PDF VIEWER (#sampleView) ==================== -->
+  <!-- ==================== 3. 3-PAGE SAMPLE PDF VIEW (#sampleView) ==================== -->
   <section id="sampleView" class="hidden min-h-screen bg-slate-800 pt-4 pb-16 px-3 sm:px-5">
     <div class="max-w-[794px] mx-auto bg-slate-900 text-white rounded-2xl p-3.5 sm:p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border border-slate-700 shadow-xl">
       <div class="flex items-center gap-2.5">
-        <button onclick="showHome()"
+        <button type="button" onclick="switchView('home')"
           class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-xs sm:text-sm cursor-pointer">
           ← Home
         </button>
         <div>
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-black">SAMPLE PDF</span>
-            <span class="font-extrabold text-sm sm:text-base">Sample_Resume_3_Pages.pdf</span>
+            <span class="font-extrabold text-sm sm:text-base">Pwn_K_CV_Resume_King_Sample.pdf</span>
           </div>
-          <p class="text-[11px] text-slate-400">तैयार होने के बाद आपका रिज़्यूम ऐसा दिखेगा</p>
+          <p class="text-[11px] text-slate-400">तैयार होने के बाद आपका 3-पेज रिज़्यूम ऐसा दिखेगा</p>
         </div>
       </div>
 
-      <button onclick="showBuilder()"
+      <button type="button" onclick="switchView('editor')"
         class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
-        ✨ रिज़्यूम बनाएं
+        ✨ Create Resume Editor खोलें
       </button>
     </div>
 
     <!-- Sample Page 1 of 3 -->
     <div class="max-w-[794px] mx-auto mb-2 px-1 flex items-center justify-between text-slate-300 text-xs font-bold">
       <span class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700">Page 1 of 3</span>
-      <span>Personal Details, Objective, Education, Skills & Hobbies</span>
+      <span>Personal Details, Objective, Education, Skills &amp; Hobbies</span>
     </div>
 
-    <div class="pdf-paper-sheet">
-      <div class="text-center mb-4">
-        <span class="text-2xl font-black tracking-wider uppercase underline decoration-2 underline-offset-4">RESUME</span>
-      </div>
-
-      <!-- Personal Details + Top-Right Passport Photo Slot (Sample PDF) -->
-      <div class="mb-5 personal-photo-grid">
-        <div class="flex items-start justify-between gap-3 mb-2 sm:mb-2">
-          <h3 class="text-base font-extrabold underline text-slate-900 pt-1">Personal Details :-</h3>
-
-          <div class="personal-photo-slot w-[78px] h-[94px] sm:w-28 sm:h-32 shrink-0 border-2 border-slate-400 rounded-lg bg-slate-50 flex flex-col items-center justify-center text-center p-1 shadow-sm">
-            <span class="text-base sm:text-xl mb-0.5">🪪</span>
-            <span class="text-[9px] sm:text-[11px] font-extrabold text-slate-700 leading-tight uppercase">PASSPORT PHOTO</span>
-          </div>
-        </div>
-
-        <div class="w-full space-y-1.5 text-sm">
-          <div class="flex items-baseline gap-2">
-            <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Name:-</span>
-            <span class="font-extrabold uppercase">SANJAY MELKA</span>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Email:-</span>
-            <span class="text-[13px] sm:text-sm break-words">thesanjaymeghwanshi@gmail.com</span>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Contact No.</span>
-            <span>9571504213</span>
-          </div>
-          <div class="flex items-baseline gap-2">
-            <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Address:-</span>
-            <span>Kempu Ramgarh, Bijainagar, Beawar (Rajasthan) 305623</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-5">
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-1.5">Career Objective:-</h3>
-        <p class="text-sm text-slate-800 leading-relaxed">
-          To work in a challenging environment, where I can positively contribute towards the growth of an organization while being resourceful, innovative and flexible, by utilizing my abilities and growing professionally.
-        </p>
-      </div>
-
-      <div class="mb-5">
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Educational qualifications:-</h3>
-        <div class="overflow-x-auto">
-          <table class="resume-table">
-            <thead>
-              <tr>
-                <th class="w-16">Sr.No.</th>
-                <th>Degree</th>
-                <th>Board</th>
-                <th>Year</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>1</td><td>10th</td><td>R.B.S.E</td><td>2020</td></tr>
-              <tr><td>2</td><td>12th</td><td>R.B.S.E</td><td>2022</td></tr>
-              <tr><td>3</td><td>B.A</td><td>M.D.S.U</td><td>2025</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="mb-5">
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-1.5">Skills:</h3>
-        <div class="space-y-1 text-sm">
-          <div>1- Microsoft office [MS Word, MS Excel, MS PowerPoint]</div>
-          <div>2- Good Communication in Hindi and English</div>
-        </div>
-      </div>
-
+    <div class="pdf-paper-sheet flex flex-col justify-between">
       <div>
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-1.5">Hobbies:-</h3>
-        <div class="space-y-1 text-sm">
-          <div>• Reading Books.</div>
-          <div>• Playing cricket</div>
+        <div class="text-center mb-5 pb-2 border-b-2 border-slate-800">
+          <span class="text-2xl font-black tracking-widest uppercase text-slate-900">RESUME</span>
         </div>
+
+        <!-- Personal Details + Top-Right Passport Photo Slot -->
+        <div class="mb-6 personal-photo-grid">
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <h3 class="text-base font-extrabold underline text-slate-900 pt-1">Personal Details :-</h3>
+
+            <div class="personal-photo-slot w-[78px] h-[94px] sm:w-28 sm:h-32 shrink-0 border-2 border-slate-500 rounded-lg bg-slate-50 flex flex-col items-center justify-center text-center p-1 shadow-sm overflow-hidden">
+              <svg class="w-8 h-8 sm:w-10 sm:h-10 text-slate-500 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+              </svg>
+              <span class="text-[9px] sm:text-[10px] font-extrabold text-slate-700 leading-tight uppercase">PASSPORT PHOTO</span>
+            </div>
+          </div>
+
+          <div class="w-full space-y-2 text-sm">
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Name:-</span>
+              <span class="font-extrabold uppercase">RAHUL SHARMA</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Email:-</span>
+              <span class="text-[13px] sm:text-sm break-words">rahul.sharma@example.com</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Contact No.</span>
+              <span>9999999999</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-bold w-[92px] sm:w-[115px] shrink-0">Address:-</span>
+              <span>123, Model Town, Jaipur (Rajasthan) - 302001</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Career Objective:-</h3>
+          <p class="text-sm text-slate-800 leading-relaxed">
+            To work in a challenging environment, where I can positively contribute towards the growth of an organization while being resourceful, innovative and flexible, by utilizing my abilities and growing professionally.
+          </p>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2.5">Educational qualifications:-</h3>
+          <div class="overflow-x-auto">
+            <table class="resume-table">
+              <thead>
+                <tr>
+                  <th class="w-16">Sr.No.</th>
+                  <th>Degree</th>
+                  <th>Board / University</th>
+                  <th>Year</th>
+                  <th>Percentage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>10th</td><td>RBSE</td><td>2018</td><td>82%</td></tr>
+                <tr><td>2</td><td>12th</td><td>RBSE</td><td>2020</td><td>85%</td></tr>
+                <tr><td>3</td><td>B.A. / Graduation</td><td>University of Rajasthan</td><td>2023</td><td>76%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Skills:</h3>
+          <div class="space-y-1.5 text-sm">
+            <div>1- Microsoft Office [MS Word, MS Excel, MS PowerPoint]</div>
+            <div>2- Good Communication in Hindi and English</div>
+            <div>3- Time Management, Documentation &amp; Client Coordination</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Hobbies:-</h3>
+          <div class="space-y-1.5 text-sm">
+            <div>• Reading Books</div>
+            <div>• Playing Cricket</div>
+            <div>• Exploring New Technologies</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Pwn K CV Resume King</span>
+        <span>Page 1 of 3</span>
       </div>
     </div>
 
@@ -621,128 +666,139 @@
       <span>Work Details</span>
     </div>
 
-    <div class="pdf-paper-sheet" style="min-height: 460px;">
-      <h3 class="text-lg font-black underline text-slate-900 mb-4 uppercase">WORK DETAILS</h3>
-      <div class="space-y-2 text-sm leading-relaxed">
-        <p class="font-extrabold text-base">1. Unity Small Finance Bank</p>
-        <p class="font-semibold text-slate-700">Date Of Joining:- 29-10-2024 To Till Time</p>
-        <p class="text-slate-600">Role / Responsibilities:- Customer Relationship & Field Operations</p>
+    <div class="pdf-paper-sheet flex flex-col justify-between">
+      <div>
+        <h3 class="text-lg font-black underline text-slate-900 mb-5 pb-2 border-b border-slate-200 uppercase">WORK DETAILS</h3>
+        <div class="space-y-5 text-sm leading-relaxed">
+          <!-- 1. Abc Pvt Ltd (WITH Role/) -->
+          <div class="border-b border-slate-200 pb-4">
+            <p class="font-extrabold text-base text-slate-900">1. Abc Pvt Ltd</p>
+            <p class="font-semibold text-slate-800">Designation:- Office Coordinator</p>
+            <p class="text-slate-700">Joining Date:- 01-01-2025</p>
+            <p class="text-slate-700">Last Working Date:- 01-01-2026</p>
+            <p class="text-slate-700 mt-1.5">Role/ Managing daily office operations, documentation, record-keeping, and client coordination.</p>
+          </div>
+
+          <!-- 2. Apex Tech Solutions (WITH Role/) -->
+          <div class="border-b border-slate-200 pb-4">
+            <p class="font-extrabold text-base text-slate-900">2. Apex Tech Solutions</p>
+            <p class="font-semibold text-slate-800">Designation:- Operations &amp; Client Executive</p>
+            <p class="text-slate-700">Joining Date:- 01-01-2025 To Till Time</p>
+            <p class="text-slate-700 mt-1.5">Role/ Handling client onboarding, daily progress reporting, follow-ups, and workflow support.</p>
+          </div>
+
+          <!-- 3. Horizon Retail Services (NO Role/ section or role bullets) -->
+          <div class="border-b border-slate-200 pb-4">
+            <p class="font-extrabold text-base text-slate-900">3. Horizon Retail Services</p>
+            <p class="font-semibold text-slate-800">Designation:- Senior Associate</p>
+            <p class="text-slate-700">Joining Date:- 01-01-2023</p>
+            <p class="text-slate-700">Last Working Date:- 31-12-2024</p>
+          </div>
+
+          <!-- 4. Brightway Logistics (WITH Role/) -->
+          <div>
+            <p class="font-extrabold text-base text-slate-900">4. Brightway Logistics</p>
+            <p class="font-semibold text-slate-800">Designation:- Junior Coordinator</p>
+            <p class="text-slate-700">Joining Date:- 01-01-2022</p>
+            <p class="text-slate-700">Last Working Date:- 31-12-2022</p>
+            <p class="text-slate-700 mt-1.5">Role/ Tracking dispatch schedules, delivery updates, daily logs, and team coordination.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Pwn K CV Resume King</span>
+        <span>Page 2 of 3</span>
       </div>
     </div>
 
     <!-- Sample Page 3 of 3 -->
     <div class="max-w-[794px] mx-auto mt-6 mb-2 px-1 flex items-center justify-between text-slate-300 text-xs font-bold">
       <span class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700">Page 3 of 3</span>
-      <span>Achievements, Personal Details & Declaration</span>
+      <span>Achievements, Personal Details &amp; Declaration</span>
     </div>
 
-    <div class="pdf-paper-sheet">
-      <div class="mb-5">
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-1.5">Achievements:-</h3>
-        <div class="space-y-1 text-sm">
-          <div>1- District player of cricket.</div>
-          <div>2- Coordinator in college sports fest.</div>
-        </div>
-      </div>
-
-      <div class="mb-6">
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Personal Details:-</h3>
-        <div class="space-y-1.5 text-sm">
-          <div class="flex"><span class="w-36 font-semibold">Name</span><span>: <strong>SANJAY MELKA</strong></span></div>
-          <div class="flex"><span class="w-36 font-semibold">Date of Birth</span><span>: 14/02/2004</span></div>
-          <div class="flex"><span class="w-36 font-semibold">Father's Name</span><span>: Mr. Babu Lal Melka</span></div>
-          <div class="flex"><span class="w-36 font-semibold">Mother's Name</span><span>: Mrs. Chandi Devi</span></div>
-          <div class="flex"><span class="w-36 font-semibold">Gender</span><span>: Male</span></div>
-          <div class="flex"><span class="w-36 font-semibold">Marital Status</span><span>: Unmarried</span></div>
-        </div>
-      </div>
-
+    <div class="pdf-paper-sheet flex flex-col justify-between">
       <div>
-        <h3 class="text-base font-extrabold underline text-slate-900 mb-2">DECLARATION:</h3>
-        <p class="text-sm text-slate-800 leading-relaxed mb-8">
-          I hereby Declare that the above-mentioned information are true and correct to the best of my knowledge and belief. I assure to give my best performance and utilize my skills to the fullest.
-        </p>
-        <div class="flex justify-between items-end text-sm">
-          <div class="space-y-1">
-            <div><strong>Date :-</strong> DD/MM/YYYY</div>
-            <div><strong>Place :-</strong> City</div>
+        <div class="mb-6">
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2">Achievements:-</h3>
+          <div class="space-y-1.5 text-sm">
+            <div>1- Participated in inter-college sports and cultural events.</div>
+            <div>2- Certificate in Basic Computer Applications.</div>
+            <div>3- Appreciated for punctual reporting and reliable team assistance.</div>
           </div>
-          <div class="font-extrabold text-base">SANJAY MELKA</div>
         </div>
+
+        <div class="mb-8">
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2.5">Personal Details:-</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex"><span class="w-36 font-semibold">Name</span><span>: <strong>RAHUL SHARMA</strong></span></div>
+            <div class="flex"><span class="w-36 font-semibold">Father's Name</span><span>: Mr. Rajesh Sharma</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Mother's Name</span><span>: Mrs. Sunita Sharma</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Spouse Name :-</span><span>: N/A</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Date of Birth</span><span>: 15/08/1998</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Gender</span><span>: Male</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Marital Status</span><span>: Unmarried</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Nationality</span><span>: Indian</span></div>
+            <div class="flex"><span class="w-36 font-semibold">Languages Known</span><span>: Hindi, English</span></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-base font-extrabold underline text-slate-900 mb-2">DECLARATION:</h3>
+          <p class="text-sm text-slate-800 leading-relaxed mb-10">
+            I hereby Declare that the above-mentioned information are true and correct to the best of my knowledge and belief. I assure to give my best performance and utilize my skills to the fullest.
+          </p>
+          <div class="flex justify-between items-end text-sm pt-2">
+            <div class="space-y-1.5">
+              <div><strong>Date :-</strong> 01/01/2026</div>
+              <div><strong>Place :-</strong> Jaipur</div>
+            </div>
+            <div class="font-extrabold text-base text-slate-900">(RAHUL SHARMA)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-500">
+        <span>Pwn K CV Resume King</span>
+        <span>Page 3 of 3</span>
       </div>
     </div>
 
     <div class="max-w-[794px] mx-auto mt-8 flex flex-wrap items-center justify-center gap-3">
-      <button onclick="showHome()"
+      <button type="button" onclick="switchView('home')"
         class="px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-700 text-white border border-slate-600 font-bold text-sm sm:text-base cursor-pointer">
         ← Home
       </button>
-      <button onclick="showBuilder()"
+      <button type="button" onclick="switchView('editor')"
         class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl text-base sm:text-lg font-extrabold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 shadow-2xl transform hover:-translate-y-0.5 transition-all cursor-pointer">
-        <span>✨ रिज़्यूम बनाएं</span>
+        <span>✨ Create Resume Editor खोलें</span>
       </button>
     </div>
   </section>
 
-  <!-- ==================== 3. 3-PAGE DIRECT INLINE RESUME EDITOR (#builderView) ==================== -->
-  <div id="builderView" class="hidden">
+  <!-- ==================== 4. 3-PAGE EDITABLE RESUME EDITOR (#editorView) ==================== -->
+  <div id="editorView" class="hidden">
     <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-4">
 
-      <!-- Editor Toolbar -->
+      <!-- Editor Top Status Card -->
       <div class="no-print bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-2">
-            <button onclick="showHome()"
+            <button type="button" onclick="switchView('home')"
               class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
               ← Home
             </button>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Direct Resume Editor (3 Pages)</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pwn K CV Resume King — 3-Page Editor</h2>
           </div>
           <span id="saveBadge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
             ✓ Saved
           </span>
         </div>
 
-        <p class="text-xs text-slate-600 mb-3">
-          किसी भी टेक्स्ट पर सीधे टैप करके एडिट करें, ऊपर की पट्टी से <strong>B, U, Highlight, A+, A-, Color</strong> लगाएं, और <span class="font-extrabold text-indigo-700">⋮⋮</span> से ड्रैग एंड ड्रॉप करें।
+        <p class="text-xs text-slate-600">
+          किसी भी टेक्स्ट पर सीधे टैप करके एडिट करें, ऊपर की पट्टी से <strong>B, U, Highlight, A+, A-, Color</strong> लगाएं, और <span class="font-extrabold text-indigo-700">⋮⋮</span> हैंडल से ड्रैग एंड ड्रॉप करें।
         </p>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="downloadPdfBtn" onclick="downloadDirectPdf()"
-            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
-            ⬇️ Download PDF
-          </button>
-
-          <button onclick="window.print()"
-            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
-            🖨️ Print
-          </button>
-
-          <button onclick="downloadWordDoc()"
-            class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm cursor-pointer">
-            📝 Download Word (.doc)
-          </button>
-
-          <button id="toggleDndBtn" onclick="toggleDndMode()"
-            class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
-            ✋ Drag & Drop: ON
-          </button>
-
-          <button onclick="addFloatingTextBox()"
-            class="px-3.5 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300 font-bold text-xs sm:text-sm cursor-pointer">
-            + मूवेबल टेक्स्ट बॉक्स जोड़ें
-          </button>
-
-          <button onclick="clearSampleData()"
-            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm cursor-pointer">
-            🧹 Clear Sample Data
-          </button>
-
-          <button onclick="resetSampleData()"
-            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm cursor-pointer">
-            🔄 Reset Sample
-          </button>
-        </div>
       </div>
 
       <div id="toastMsg" class="no-print hidden mb-4 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-md"></div>
@@ -753,194 +809,214 @@
         <!-- PAGE 1 OF 3 -->
         <div class="no-print flex items-center justify-between max-w-[794px] mx-auto mb-2 px-1">
           <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Page 1 of 3</span>
-          <span class="text-xs text-slate-500 font-medium">Direct Tap to Edit • Drag & Drop Enabled</span>
+          <span class="text-xs text-slate-500 font-medium">Direct Tap to Edit • Drag &amp; Drop Enabled</span>
         </div>
 
-        <div id="page1" class="resume-page" data-dropzone="section">
-          <div class="dnd-section text-center mb-4 p-1" data-dnd-type="section">
-            <h1 contenteditable="true" class="text-2xl font-black tracking-wider uppercase underline decoration-2 underline-offset-4 inline-block">
-              RESUME
-            </h1>
-          </div>
+        <div id="page1" class="resume-page flex flex-col justify-between" data-dropzone="section">
+          <div>
+            <div class="dnd-section text-center mb-5 pb-2 border-b-2 border-slate-800 p-1" data-dnd-type="section">
+              <h1 contenteditable="true" class="text-2xl font-black tracking-widest uppercase text-slate-900 inline-block">
+                RESUME
+              </h1>
+            </div>
 
-          <!-- Personal Details + Top-Right Passport Photo Slot -->
-          <div id="personalPhotoBlock" class="dnd-section mb-5 p-1.5 personal-photo-grid" data-dnd-type="section">
-            <!-- Top Row: Heading & Add Field on Left + Compact Top-Right Photo Card -->
-            <div class="flex items-start justify-between gap-3 mb-2">
-              <div class="flex flex-wrap items-center gap-2 pt-1">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Personal Details :-</h2>
-                <button onclick="addPersonalField()" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                  + Add Field
-                </button>
-              </div>
-
-              <!-- Top-Right Passport Photo Box -->
-              <div id="photoUploadSlot" class="personal-photo-slot shrink-0 flex flex-col items-center">
-                <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="onPhotoSelected(event)" />
-                <div onclick="document.getElementById('photoFileInput').click()"
-                  id="passportPhotoBox"
-                  class="w-[78px] h-[94px] sm:w-28 sm:h-32 border-2 border-dashed border-indigo-400 hover:border-indigo-600 rounded-xl flex items-center justify-center text-center cursor-pointer overflow-hidden bg-slate-50 hover:bg-indigo-50/50 transition-all shadow-sm">
-                  <div id="photoPlaceholder" class="px-1 py-1 text-slate-700 flex flex-col items-center justify-center gap-0.5">
-                    <span class="text-base sm:text-lg">📷</span>
-                    <span class="text-[9px] sm:text-[11px] font-extrabold leading-tight">+ Photo / फोटो</span>
-                  </div>
-                  <img id="passportPhotoImg" alt="Passport Photo" class="hidden w-full h-full object-cover" />
+            <!-- Personal Details + Top-Right Passport Photo Upload Slot -->
+            <div id="personalPhotoBlock" class="dnd-section mb-6 p-1.5 personal-photo-grid" data-dnd-type="section">
+              <div class="flex items-start justify-between gap-3 mb-2.5">
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Personal Details :-</h2>
+                  <button type="button" onclick="addPersonalField()" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                    + Add Field
+                  </button>
                 </div>
-                <button id="clearPhotoBtn" onclick="clearPassportPhoto(event)"
-                  class="edit-only hidden mt-1 px-2 py-0.5 rounded bg-rose-50 text-[10px] sm:text-[11px] font-extrabold text-rose-600 border border-rose-200 hover:bg-rose-100 cursor-pointer">
-                  ✕ हटाएं
+
+                <!-- Top-Right Passport Photo Box -->
+                <div id="photoUploadSlot" class="personal-photo-slot shrink-0 flex flex-col items-center">
+                  <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="onPhotoSelected(event)" />
+                  <div onclick="document.getElementById('photoFileInput').click()"
+                    id="passportPhotoBox"
+                    class="w-[78px] h-[94px] sm:w-28 sm:h-32 border-2 border-dashed border-indigo-400 hover:border-indigo-600 rounded-xl flex items-center justify-center text-center cursor-pointer overflow-hidden bg-slate-50 hover:bg-indigo-50/50 transition-all shadow-sm">
+                    <div id="photoPlaceholder" class="px-1 py-1 text-slate-700 flex flex-col items-center justify-center gap-0.5">
+                      <span class="text-base sm:text-lg">📷</span>
+                      <span class="text-[9px] sm:text-[11px] font-extrabold leading-tight">+ Photo / फोटो</span>
+                    </div>
+                    <img id="passportPhotoImg" alt="Passport Photo" class="hidden w-full h-full object-cover" />
+                  </div>
+                  <button type="button" id="clearPhotoBtn" onclick="clearPassportPhoto(event)"
+                    class="edit-only hidden mt-1 px-2 py-0.5 rounded bg-rose-50 text-[10px] sm:text-[11px] font-extrabold text-rose-600 border border-rose-200 hover:bg-rose-100 cursor-pointer">
+                    ✕ हटाएं
+                  </button>
+                </div>
+              </div>
+
+              <!-- Personal Details Rows -->
+              <div id="topPersonalFields" class="w-full space-y-2 text-sm" data-dropzone="personal-top">
+                <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Name:-</span>
+                  <span contenteditable="true" class="font-extrabold uppercase flex-1 min-w-0">RAHUL SHARMA</span>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+                </div>
+                <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Email:-</span>
+                  <span contenteditable="true" class="text-[13px] sm:text-sm flex-1 min-w-0 break-words">rahul.sharma@example.com</span>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+                </div>
+                <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Contact No.</span>
+                  <span contenteditable="true" class="flex-1 min-w-0">9999999999</span>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+                </div>
+                <div class="dnd-item flex items-start gap-2" data-dnd-type="personal-top">
+                  <span class="drag-handle edit-only mt-0.5" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Address:-</span>
+                  <span contenteditable="true" class="flex-1 min-w-0">123, Model Town, Jaipur (Rajasthan) - 302001</span>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Career Objective -->
+            <div class="dnd-section mb-6 p-1.5" data-dnd-type="section">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Career Objective:-</h2>
+              </div>
+              <p contenteditable="true" class="text-sm text-slate-800 leading-relaxed">
+                To work in a challenging environment, where I can positively contribute towards the growth of an organization while being resourceful, innovative and flexible, by utilizing my abilities and growing professionally.
+              </p>
+            </div>
+
+            <!-- Educational Qualifications -->
+            <div class="dnd-section mb-6 p-1.5" data-dnd-type="section">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Educational qualifications:-</h2>
+                </div>
+                <div class="edit-only flex items-center gap-1.5">
+                  <button type="button" onclick="addEduRow()" class="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                    + Add Row
+                  </button>
+                  <button type="button" onclick="deleteLastEduRow()" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                    Delete Row
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="resume-table" id="eduTable">
+                  <thead>
+                    <tr>
+                      <th class="edit-only w-10">Move</th>
+                      <th contenteditable="true" class="w-16">Sr.No.</th>
+                      <th contenteditable="true">Degree</th>
+                      <th contenteditable="true">Board / University</th>
+                      <th contenteditable="true">Year</th>
+                      <th contenteditable="true">Percentage</th>
+                      <th class="edit-only w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="eduTableBody" data-dropzone="edu-row">
+                    <tr class="dnd-item" data-dnd-type="edu-row">
+                      <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
+                      <td contenteditable="true">1</td>
+                      <td contenteditable="true">10th</td>
+                      <td contenteditable="true">RBSE</td>
+                      <td contenteditable="true">2018</td>
+                      <td contenteditable="true">82%</td>
+                      <td class="edit-only"><button type="button" onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
+                    </tr>
+                    <tr class="dnd-item" data-dnd-type="edu-row">
+                      <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
+                      <td contenteditable="true">2</td>
+                      <td contenteditable="true">12th</td>
+                      <td contenteditable="true">RBSE</td>
+                      <td contenteditable="true">2020</td>
+                      <td contenteditable="true">85%</td>
+                      <td class="edit-only"><button type="button" onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
+                    </tr>
+                    <tr class="dnd-item" data-dnd-type="edu-row">
+                      <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
+                      <td contenteditable="true">3</td>
+                      <td contenteditable="true">B.A. / Graduation</td>
+                      <td contenteditable="true">University of Rajasthan</td>
+                      <td contenteditable="true">2023</td>
+                      <td contenteditable="true">76%</td>
+                      <td class="edit-only"><button type="button" onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="dnd-section mb-6 p-1.5" data-dnd-type="section">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Skills:</h2>
+                </div>
+                <button type="button" onclick="addListLine('skillsList', '4- New Skill here', 'skill-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                  + Add Line
                 </button>
               </div>
-            </div>
-
-            <!-- Full-Width Clean Personal Details Rows -->
-            <div id="topPersonalFields" class="w-full space-y-1.5 text-sm" data-dropzone="personal-top">
-              <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Name:-</span>
-                <span contenteditable="true" class="font-extrabold uppercase flex-1 min-w-0">SANJAY MELKA</span>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
-              </div>
-              <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Email:-</span>
-                <span contenteditable="true" class="text-[13px] sm:text-sm flex-1 min-w-0 break-words">thesanjaymeghwanshi@gmail.com</span>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
-              </div>
-              <div class="dnd-item flex items-center gap-2" data-dnd-type="personal-top">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Contact No.</span>
-                <span contenteditable="true" class="flex-1 min-w-0">9571504213</span>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
-              </div>
-              <div class="dnd-item flex items-start gap-2" data-dnd-type="personal-top">
-                <span class="drag-handle edit-only mt-0.5" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Address:-</span>
-                <span contenteditable="true" class="flex-1 min-w-0">Kempu Ramgarh, Bijainagar, Beawar (Rajasthan) 305623</span>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+              <div id="skillsList" class="space-y-1.5 text-sm" data-dropzone="skill-line">
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="skill-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">1- Microsoft Office [MS Word, MS Excel, MS PowerPoint]</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="skill-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">2- Good Communication in Hindi and English</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="skill-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">3- Time Management, Documentation &amp; Client Coordination</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Career Objective -->
-          <div class="dnd-section mb-5 p-1.5" data-dnd-type="section">
-            <div class="flex items-center gap-2 mb-1.5">
-              <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-              <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Career Objective:-</h2>
-            </div>
-            <p contenteditable="true" class="text-sm text-slate-800 leading-relaxed">
-              To work in a challenging environment, where I can positively contribute towards the growth of an organization while being resourceful, innovative and flexible, by utilizing my abilities and growing professionally.
-            </p>
-          </div>
-
-          <!-- Educational Qualifications -->
-          <div class="dnd-section mb-5 p-1.5" data-dnd-type="section">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Educational qualifications:-</h2>
-              </div>
-              <div class="edit-only flex items-center gap-1.5">
-                <button onclick="addEduRow()" class="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                  + Add Row
-                </button>
-                <button onclick="deleteLastEduRow()" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
-                  Delete Row
+            <!-- Hobbies -->
+            <div class="dnd-section p-1.5" data-dnd-type="section">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Hobbies:-</h2>
+                </div>
+                <button type="button" onclick="addListLine('hobbiesList', '• New Hobby here', 'hobby-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                  + Add Line
                 </button>
               </div>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="resume-table" id="eduTable">
-                <thead>
-                  <tr>
-                    <th class="edit-only w-10">Move</th>
-                    <th contenteditable="true" class="w-16">Sr.No.</th>
-                    <th contenteditable="true">Degree</th>
-                    <th contenteditable="true">Board</th>
-                    <th contenteditable="true">Year</th>
-                    <th class="edit-only w-10"></th>
-                  </tr>
-                </thead>
-                <tbody id="eduTableBody" data-dropzone="edu-row">
-                  <tr class="dnd-item" data-dnd-type="edu-row">
-                    <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
-                    <td contenteditable="true">1</td>
-                    <td contenteditable="true">10th</td>
-                    <td contenteditable="true">R.B.S.E</td>
-                    <td contenteditable="true">2020</td>
-                    <td class="edit-only"><button onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
-                  </tr>
-                  <tr class="dnd-item" data-dnd-type="edu-row">
-                    <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
-                    <td contenteditable="true">2</td>
-                    <td contenteditable="true">12th</td>
-                    <td contenteditable="true">R.B.S.E</td>
-                    <td contenteditable="true">2022</td>
-                    <td class="edit-only"><button onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
-                  </tr>
-                  <tr class="dnd-item" data-dnd-type="edu-row">
-                    <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
-                    <td contenteditable="true">3</td>
-                    <td contenteditable="true">B.A</td>
-                    <td contenteditable="true">M.D.S.U</td>
-                    <td contenteditable="true">2025</td>
-                    <td class="edit-only"><button onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Skills -->
-          <div class="dnd-section mb-5 p-1.5" data-dnd-type="section">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Skills:</h2>
-              </div>
-              <button onclick="addListLine('skillsList', '3- New Skill here', 'skill-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                + Add Line
-              </button>
-            </div>
-            <div id="skillsList" class="space-y-1 text-sm" data-dropzone="skill-line">
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="skill-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">1- Microsoft office [MS Word, MS Excel, MS PowerPoint]</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="skill-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">2- Good Communication in Hindi and English</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+              <div id="hobbiesList" class="space-y-1.5 text-sm" data-dropzone="hobby-line">
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="hobby-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">• Reading Books</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="hobby-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">• Playing Cricket</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="hobby-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">• Exploring New Technologies</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Hobbies -->
-          <div class="dnd-section p-1.5" data-dnd-type="section">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Hobbies:-</h2>
-              </div>
-              <button onclick="addListLine('hobbiesList', '• New Hobby here', 'hobby-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                + Add Line
-              </button>
-            </div>
-            <div id="hobbiesList" class="space-y-1 text-sm" data-dropzone="hobby-line">
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="hobby-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">• Reading Books.</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="hobby-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">• Playing cricket</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-            </div>
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>Pwn K CV Resume King</span>
+            <span>Page 1 of 3</span>
           </div>
         </div>
 
@@ -950,172 +1026,262 @@
           <span class="text-xs text-slate-500 font-medium">Work Details</span>
         </div>
 
-        <div id="page2" class="resume-page" data-dropzone="section">
+        <div id="page2" class="resume-page flex flex-col justify-between" data-dropzone="section">
           <div class="dnd-section p-1.5" data-dnd-type="section">
-            <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-5 pb-2 border-b border-slate-200">
               <div class="flex items-center gap-2">
                 <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
                 <h2 contenteditable="true" class="text-lg font-black underline text-slate-900 uppercase">WORK DETAILS</h2>
               </div>
-              <button onclick="addWorkEntry()" class="edit-only px-3 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+              <button type="button" onclick="addWorkEntry()" class="edit-only px-3 py-1 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
                 + Add Work Entry
               </button>
             </div>
 
-            <div id="workDetailsList" class="space-y-4 text-sm" data-dropzone="work-entry">
-              <div class="dnd-item work-item border-b border-slate-100 pb-3" data-dnd-type="work-entry">
+            <div id="workDetailsList" class="space-y-5 text-sm" data-dropzone="work-entry">
+              <!-- 1. Abc Pvt Ltd (WITH Role/) -->
+              <div class="dnd-item work-item border-b border-slate-200 pb-4" data-dnd-type="work-entry">
                 <div class="flex items-start justify-between gap-2">
                   <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
                   <div class="flex-1 space-y-1">
-                    <p contenteditable="true" class="font-extrabold text-base">1. Unity Small Finance Bank</p>
-                    <p contenteditable="true" class="font-semibold text-slate-700">Date Of Joining:- 29-10-2024 To Till Time</p>
-                    <p contenteditable="true" class="text-slate-600">Role / Responsibilities:- Customer Relationship & Field Operations</p>
+                    <p contenteditable="true" class="font-extrabold text-base text-slate-900">1. Abc Pvt Ltd</p>
+                    <p contenteditable="true" class="font-semibold text-slate-800">Designation:- Office Coordinator</p>
+                    <p contenteditable="true" class="text-slate-700">Joining Date:- 01-01-2025</p>
+                    <p contenteditable="true" class="text-slate-700">Last Working Date:- 01-01-2026</p>
+                    <p contenteditable="true" class="text-slate-700 mt-1.5">Role/ Managing daily office operations, documentation, record-keeping, and client coordination.</p>
                   </div>
-                  <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
+                </div>
+              </div>
+
+              <!-- 2. Apex Tech Solutions (WITH Role/) -->
+              <div class="dnd-item work-item border-b border-slate-200 pb-4" data-dnd-type="work-entry">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
+                  <div class="flex-1 space-y-1">
+                    <p contenteditable="true" class="font-extrabold text-base text-slate-900">2. Apex Tech Solutions</p>
+                    <p contenteditable="true" class="font-semibold text-slate-800">Designation:- Operations &amp; Client Executive</p>
+                    <p contenteditable="true" class="text-slate-700">Joining Date:- 01-01-2025 To Till Time</p>
+                    <p contenteditable="true" class="text-slate-700 mt-1.5">Role/ Handling client onboarding, daily progress reporting, follow-ups, and workflow support.</p>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
+                </div>
+              </div>
+
+              <!-- 3. Horizon Retail Services (NO Role/ section or role bullets) -->
+              <div class="dnd-item work-item border-b border-slate-200 pb-4" data-dnd-type="work-entry">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
+                  <div class="flex-1 space-y-1">
+                    <p contenteditable="true" class="font-extrabold text-base text-slate-900">3. Horizon Retail Services</p>
+                    <p contenteditable="true" class="font-semibold text-slate-800">Designation:- Senior Associate</p>
+                    <p contenteditable="true" class="text-slate-700">Joining Date:- 01-01-2023</p>
+                    <p contenteditable="true" class="text-slate-700">Last Working Date:- 31-12-2024</p>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
+                </div>
+              </div>
+
+              <!-- 4. Brightway Logistics (WITH Role/) -->
+              <div class="dnd-item work-item pb-2" data-dnd-type="work-entry">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
+                  <div class="flex-1 space-y-1">
+                    <p contenteditable="true" class="font-extrabold text-base text-slate-900">4. Brightway Logistics</p>
+                    <p contenteditable="true" class="font-semibold text-slate-800">Designation:- Junior Coordinator</p>
+                    <p contenteditable="true" class="text-slate-700">Joining Date:- 01-01-2022</p>
+                    <p contenteditable="true" class="text-slate-700">Last Working Date:- 31-12-2022</p>
+                    <p contenteditable="true" class="text-slate-700 mt-1.5">Role/ Tracking dispatch schedules, delivery updates, daily logs, and team coordination.</p>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>Pwn K CV Resume King</span>
+            <span>Page 2 of 3</span>
           </div>
         </div>
 
         <!-- PAGE 3 OF 3 -->
         <div class="no-print flex items-center justify-between max-w-[794px] mx-auto mt-6 mb-2 px-1">
           <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">Page 3 of 3</span>
-          <span class="text-xs text-slate-500 font-medium">Achievements, Personal Details & Declaration</span>
+          <span class="text-xs text-slate-500 font-medium">Achievements, Personal Details &amp; Declaration</span>
         </div>
 
-        <div id="page3" class="resume-page" data-dropzone="section">
-          <!-- Achievements -->
-          <div class="dnd-section mb-5 p-1.5" data-dnd-type="section">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Achievements:-</h2>
+        <div id="page3" class="resume-page flex flex-col justify-between" data-dropzone="section">
+          <div>
+            <!-- Achievements -->
+            <div class="dnd-section mb-6 p-1.5" data-dnd-type="section">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Achievements:-</h2>
+                </div>
+                <button type="button" onclick="addListLine('achievementsList', '4- New Achievement here', 'achievement-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                  + Add Line
+                </button>
               </div>
-              <button onclick="addListLine('achievementsList', '3- New Achievement here', 'achievement-line')" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                + Add Line
-              </button>
+              <div id="achievementsList" class="space-y-1.5 text-sm" data-dropzone="achievement-line">
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="achievement-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">1- Participated in inter-college sports and cultural events.</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="achievement-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">2- Certificate in Basic Computer Applications.</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="achievement-line">
+                  <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+                  <div contenteditable="true" class="flex-1">3- Appreciated for punctual reporting and reliable team assistance.</div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+              </div>
             </div>
-            <div id="achievementsList" class="space-y-1 text-sm" data-dropzone="achievement-line">
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="achievement-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">1- District player of cricket.</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+
+            <!-- Personal Details with Spouse Name directly below Mother's Name -->
+            <div class="dnd-section mb-8 p-1.5" data-dnd-type="section">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                  <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Personal Details:-</h2>
+                </div>
+                <button type="button" onclick="addBottomPersonalRow()" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
+                  + Add Row
+                </button>
               </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="achievement-line">
-                <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-                <div contenteditable="true" class="flex-1">2- Coordinator in college sports fest.</div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+
+              <div id="bottomPersonalList" class="space-y-2 text-sm" data-dropzone="personal-bottom">
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Name</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="font-extrabold uppercase flex-1">RAHUL SHARMA</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Father's Name</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Mr. Rajesh Sharma</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Mother's Name</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Mrs. Sunita Sharma</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Spouse Name :-</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">N/A</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Date of Birth</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">15/08/1998</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Gender</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Male</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Marital Status</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Unmarried</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Nationality</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Indian</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+                <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
+                  <div class="flex items-center gap-2 flex-1">
+                    <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+                    <span contenteditable="true" class="w-32 shrink-0 font-medium">Languages Known</span>
+                    <span class="font-bold">:</span>
+                    <span contenteditable="true" class="flex-1">Hindi, English</span>
+                  </div>
+                  <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Declaration -->
+            <div class="dnd-section p-1.5" data-dnd-type="section">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
+                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">DECLARATION:</h2>
+              </div>
+              <p contenteditable="true" class="text-sm text-slate-800 leading-relaxed mb-10">
+                I hereby Declare that the above-mentioned information are true and correct to the best of my knowledge and belief. I assure to give my best performance and utilize my skills to the fullest.
+              </p>
+
+              <div class="flex justify-between items-end text-sm pt-2">
+                <div class="space-y-1.5">
+                  <div><strong contenteditable="true">Date :-</strong> <span contenteditable="true">01/01/2026</span></div>
+                  <div><strong contenteditable="true">Place :-</strong> <span contenteditable="true">Jaipur</span></div>
+                </div>
+                <div contenteditable="true" class="font-extrabold uppercase text-base text-slate-900">(RAHUL SHARMA)</div>
               </div>
             </div>
           </div>
 
-          <!-- Bottom Personal Details -->
-          <div class="dnd-section mb-6 p-1.5" data-dnd-type="section">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-                <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">Personal Details:-</h2>
-              </div>
-              <button onclick="addBottomPersonalRow()" class="edit-only px-2.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">
-                + Add Row
-              </button>
-            </div>
-
-            <div id="bottomPersonalList" class="space-y-1.5 text-sm" data-dropzone="personal-bottom">
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Name</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="font-extrabold uppercase flex-1">SANJAY MELKA</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Date of Birth</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="flex-1">14/02/2004</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Father's Name</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="flex-1">Mr. Babu Lal Melka</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Mother's Name</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="flex-1">Mrs. Chandi Devi</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Gender</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="flex-1">Male</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-              <div class="dnd-item flex items-center justify-between gap-2" data-dnd-type="personal-bottom">
-                <div class="flex items-center gap-2 flex-1">
-                  <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-                  <span contenteditable="true" class="w-32 shrink-0 font-medium">Marital Status</span>
-                  <span class="font-bold">:</span>
-                  <span contenteditable="true" class="flex-1">Unmarried</span>
-                </div>
-                <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Declaration -->
-          <div class="dnd-section p-1.5" data-dnd-type="section">
-            <div class="flex items-center gap-2 mb-2">
-              <span class="drag-handle edit-only" title="सेक्शन ऊपर-नीचे करें">⋮⋮</span>
-              <h2 contenteditable="true" class="text-base font-extrabold underline text-slate-900">DECLARATION:</h2>
-            </div>
-            <p contenteditable="true" class="text-sm text-slate-800 leading-relaxed mb-8">
-              I hereby Declare that the above-mentioned information are true and correct to the best of my knowledge and belief. I assure to give my best performance and utilize my skills to the fullest.
-            </p>
-
-            <div class="flex justify-between items-end text-sm">
-              <div class="space-y-1">
-                <div><strong contenteditable="true">Date :-</strong> <span contenteditable="true">DD/MM/YYYY</span></div>
-                <div><strong contenteditable="true">Place :-</strong> <span contenteditable="true">City</span></div>
-              </div>
-              <div contenteditable="true" class="font-extrabold uppercase text-base">SANJAY MELKA</div>
-            </div>
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span>Pwn K CV Resume King</span>
+            <span>Page 3 of 3</span>
           </div>
         </div>
 
       </div>
 
-      <!-- Bottom Quick Export Bar -->
-      <div class="no-print max-w-[794px] mx-auto mt-6 mb-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-center gap-2.5">
-        <button id="downloadPdfBottomBtn" onclick="downloadDirectPdf()"
-          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
+      <!-- Separate Working Export Buttons: Download PDF, Print, Download Word (.doc) -->
+      <div class="no-print max-w-[794px] mx-auto mt-6 mb-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" id="downloadPdfBottomBtn" onclick="downloadDirectPdf()"
+          class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer">
           ⬇️ Download PDF
         </button>
 
-        <button onclick="window.print()"
-          class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
+        <button type="button" onclick="printResume()"
+          class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-md cursor-pointer">
           🖨️ Print
         </button>
 
-        <button onclick="downloadWordDoc()"
-          class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm cursor-pointer">
+        <button type="button" onclick="downloadWordDoc()"
+          class="px-5 py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-2 border-indigo-200 font-extrabold text-xs sm:text-sm cursor-pointer">
           📝 Download Word (.doc)
         </button>
       </div>
@@ -1123,1047 +1289,1104 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'resume_hub_plus_doc_v7';
-    const PHOTO_KEY = 'resume_hub_plus_photo_v7';
-    let initialTemplateHTML = '';
-    let saveTimeout = null;
-    let dndEnabled = true;
-    let lastFocusedEditable = null;
-    let savedSelectionRange = null;
-    let colorCycleIndex = 0;
+    (function () {
+      const STORAGE_KEY = 'pwn_k_cv_resume_king_doc_v18';
+      const PHOTO_KEY = 'pwn_k_cv_resume_king_photo_v18';
+      let initialTemplateHTML = '';
+      let saveTimeout = null;
+      let lastFocusedEditable = null;
+      let savedSelectionRange = null;
 
-    // Cycles cleanly through colors and returns back to Normal default
-    const COLOR_MODES = [
-      { label: 'Normal', hex: '', dot: '#e2e8f0' },
-      { label: 'Blue', hex: '#1d4ed8', dot: '#3b82f6' },
-      { label: 'Red', hex: '#dc2626', dot: '#ef4444' },
-      { label: 'Green', hex: '#15803d', dot: '#22c55e' },
-      { label: 'Purple', hex: '#6d28d9', dot: '#8b5cf6' }
-    ];
-
-    function syncTopPadding() {
-      const stack = document.getElementById('topHeaderStack');
-      if (stack) {
-        document.body.style.paddingTop = stack.offsetHeight + 'px';
-      }
-    }
-
-    function updateNavbarState(activeTab) {
-      const navHomeBtn = document.getElementById('navHomeBtn');
-      const navBuilderBtn = document.getElementById('navBuilderBtn');
-      const topFormatBar = document.getElementById('topFormatBar');
-
-      const activeClass = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white cursor-pointer';
-      const inactiveClass = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer';
-
-      navHomeBtn.className = activeTab === 'home' ? activeClass : inactiveClass;
-      navBuilderBtn.className = activeTab === 'builder' ? activeClass : inactiveClass;
-
-      if (topFormatBar) {
-        if (activeTab === 'builder') {
-          topFormatBar.classList.remove('hidden');
-        } else {
-          topFormatBar.classList.add('hidden');
+      function syncTopPadding() {
+        const stack = document.getElementById('topHeaderStack');
+        if (stack) {
+          document.body.style.paddingTop = stack.offsetHeight + 'px';
         }
       }
-      requestAnimationFrame(syncTopPadding);
-    }
 
-    function showHome() {
-      document.getElementById('homeView').classList.remove('hidden');
-      document.getElementById('sampleView').classList.add('hidden');
-      document.getElementById('builderView').classList.add('hidden');
-      updateNavbarState('home');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showSamplePdf() {
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('sampleView').classList.remove('hidden');
-      document.getElementById('builderView').classList.add('hidden');
-      updateNavbarState('sample');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showBuilder() {
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('sampleView').classList.add('hidden');
-      document.getElementById('builderView').classList.remove('hidden');
-      updateNavbarState('builder');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showToast(text) {
-      const toast = document.getElementById('toastMsg');
-      toast.textContent = text;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2600);
-    }
-
-    function triggerAutoSave() {
-      const badge = document.getElementById('saveBadge');
-      if (badge) {
-        badge.textContent = 'Saving...';
-        badge.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold';
+      function showToast(text) {
+        const toast = document.getElementById('toastMsg');
+        if (!toast) return;
+        toast.textContent = text;
+        toast.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 3000);
       }
-      clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(() => {
-        try {
-          localStorage.setItem(STORAGE_KEY, document.getElementById('resumeDocument').innerHTML);
-          if (badge) {
-            badge.textContent = '✓ Saved';
-            badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
-          }
-        } catch (e) {}
-      }, 300);
-    }
 
-    // ==================== FORMATTING ACTIONS (B, U, HIGHLIGHT, A+, A-, COLOR) ====================
-    function captureSelectionRange() {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount > 0) {
-        const range = sel.getRangeAt(0);
-        let node = range.commonAncestorContainer;
-        if (node && node.nodeType === 3) node = node.parentElement;
-        const editable = node ? node.closest('[contenteditable="true"]') : null;
-        if (editable) {
-          lastFocusedEditable = editable;
-          if (!range.collapsed && range.toString().trim().length > 0) {
-            savedSelectionRange = range.cloneRange();
-          }
+      function triggerAutoSave() {
+        const badge = document.getElementById('saveBadge');
+        if (badge) {
+          badge.textContent = 'Saving...';
+          badge.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold';
         }
-      }
-    }
-
-    function restoreSelectionRange() {
-      if (!savedSelectionRange) return null;
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(savedSelectionRange);
-      return savedSelectionRange;
-    }
-
-    function getTargetEditable() {
-      const sel = window.getSelection();
-      if (sel && sel.rangeCount > 0) {
-        let node = sel.anchorNode;
-        if (node && node.nodeType === 3) node = node.parentElement;
-        const editable = node ? node.closest('[contenteditable="true"]') : null;
-        if (editable) return editable;
-      }
-      if (savedSelectionRange) {
-        let node = savedSelectionRange.commonAncestorContainer;
-        if (node && node.nodeType === 3) node = node.parentElement;
-        const editable = node ? node.closest('[contenteditable="true"]') : null;
-        if (editable) return editable;
-      }
-      if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true') {
-        return document.activeElement;
-      }
-      return lastFocusedEditable;
-    }
-
-    function hasTextSelection() {
-      const sel = window.getSelection();
-      if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
-        return true;
-      }
-      return Boolean(savedSelectionRange && !savedSelectionRange.collapsed && savedSelectionRange.toString().trim().length > 0);
-    }
-
-    function isYellowColor(bg) {
-      if (!bg) return false;
-      const val = bg.toLowerCase().replace(/\s+/g, '');
-      return (
-        val === '#fef08a' ||
-        val === 'yellow' ||
-        val === 'rgb(254,240,138)' ||
-        val === 'rgba(254,240,138,1)' ||
-        val === 'rgb(255,255,0)' ||
-        val === 'rgba(255,255,0,1)'
-      );
-    }
-
-    function syncFormattingButtonStates(target) {
-      const boldBtn = document.getElementById('fmtBoldBtn');
-      const underlineBtn = document.getElementById('fmtUnderlineBtn');
-      const highlightBtn = document.getElementById('fmtHighlightBtn');
-      if (!target || !boldBtn || !underlineBtn || !highlightBtn) return;
-
-      const comp = window.getComputedStyle(target);
-      const isBold = comp.fontWeight === 'bold' || parseInt(comp.fontWeight, 10) >= 700;
-      const isUnderlined = comp.textDecorationLine.includes('underline');
-      const hasMark = Boolean(target.querySelector('mark, .rh-highlight'));
-      const hasHighlight =
-        target.dataset.highlighted === 'true' ||
-        hasMark ||
-        isYellowColor(comp.backgroundColor);
-
-      boldBtn.classList.toggle('is-active', isBold);
-      underlineBtn.classList.toggle('is-active', isUnderlined);
-      highlightBtn.classList.toggle('is-active', hasHighlight);
-    }
-
-    function applyRichFormat(command) {
-      const target = getTargetEditable();
-      if (!target) {
-        showToast('पहले किसी टेक्स्ट पर टैप करें।');
-        return;
-      }
-
-      if (hasTextSelection()) {
-        restoreSelectionRange();
-        document.execCommand('styleWithCSS', false, true);
-        document.execCommand(command, false, null);
-        captureSelectionRange();
-      } else if (command === 'bold') {
-        const currentWeight = window.getComputedStyle(target).fontWeight;
-        const isBold = currentWeight === 'bold' || parseInt(currentWeight, 10) >= 700;
-        target.style.fontWeight = isBold ? '400' : '800';
-      } else if (command === 'underline') {
-        const isUnderlined = window.getComputedStyle(target).textDecorationLine.includes('underline');
-        target.style.textDecoration = isUnderlined ? 'none' : 'underline';
-      }
-
-      syncFormattingButtonStates(target);
-      triggerAutoSave();
-    }
-
-    function unwrapHighlightElements(container) {
-      container.querySelectorAll('mark, .rh-highlight').forEach(el => {
-        const parent = el.parentNode;
-        if (!parent) return;
-        while (el.firstChild) {
-          parent.insertBefore(el.firstChild, el);
-        }
-        parent.removeChild(el);
-      });
-      container.querySelectorAll('span[style*="background"]').forEach(sp => {
-        if (isYellowColor(sp.style.backgroundColor)) {
-          sp.style.backgroundColor = '';
-          if (!sp.getAttribute('style') || sp.getAttribute('style').trim() === '') {
-            const parent = sp.parentNode;
-            if (!parent) return;
-            while (sp.firstChild) {
-              parent.insertBefore(sp.firstChild, sp);
-            }
-            parent.removeChild(sp);
-          }
-        }
-      });
-      container.normalize();
-    }
-
-    function toggleHighlight() {
-      const target = getTargetEditable();
-      if (!target) {
-        showToast('पहले किसी टेक्स्ट पर टैप करें।');
-        return;
-      }
-
-      const sel = window.getSelection();
-      const liveRange = (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.toString().trim().length > 0)
-        ? sel.getRangeAt(0)
-        : (savedSelectionRange && !savedSelectionRange.collapsed && savedSelectionRange.toString().trim().length > 0
-            ? savedSelectionRange
-            : null);
-
-      if (liveRange && target.contains(liveRange.commonAncestorContainer)) {
-        restoreSelectionRange();
-        let node = liveRange.commonAncestorContainer;
-        if (node && node.nodeType === 3) node = node.parentElement;
-        const existingMark = node ? node.closest('mark, .rh-highlight') : null;
-
-        if (existingMark && target.contains(existingMark)) {
-          const parent = existingMark.parentNode;
-          while (existingMark.firstChild) {
-            parent.insertBefore(existingMark.firstChild, existingMark);
-          }
-          parent.removeChild(existingMark);
-          target.normalize();
-          savedSelectionRange = null;
-        } else {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => {
           try {
-            const extracted = liveRange.extractContents();
-            unwrapHighlightElements(extracted);
-            const mark = document.createElement('mark');
-            mark.className = 'rh-highlight';
-            mark.style.backgroundColor = '#fef08a';
-            mark.style.color = '#0f172a';
-            mark.style.padding = '0 2px';
-            mark.style.borderRadius = '2px';
-            mark.appendChild(extracted);
-            liveRange.insertNode(mark);
-            sel.removeAllRanges();
-            const afterRange = document.createRange();
-            afterRange.setStartAfter(mark);
-            afterRange.collapse(true);
-            sel.addRange(afterRange);
-            savedSelectionRange = null;
-          } catch (e) {
-            document.execCommand('styleWithCSS', false, true);
-            document.execCommand('hiliteColor', false, '#fef08a');
-            savedSelectionRange = null;
+            const docEl = document.getElementById('resumeDocument');
+            if (docEl) {
+              localStorage.setItem(STORAGE_KEY, docEl.innerHTML);
+            }
+            if (badge) {
+              badge.textContent = '✓ Saved';
+              badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+            }
+          } catch (e) {}
+        }, 250);
+      }
+
+      // ==================== VIEW SWITCHING ====================
+      function switchView(viewName) {
+        const homeView = document.getElementById('homeView');
+        const sampleView = document.getElementById('sampleView');
+        const editorView = document.getElementById('editorView');
+        const navHomeBtn = document.getElementById('navHomeBtn');
+        const navSampleBtn = document.getElementById('navSampleBtn');
+        const navEditorBtn = document.getElementById('navEditorBtn');
+        const topFormatBar = document.getElementById('topFormatBar');
+
+        if (!homeView || !sampleView || !editorView) return;
+
+        homeView.classList.add('hidden');
+        sampleView.classList.add('hidden');
+        editorView.classList.add('hidden');
+
+        const activeClass = 'px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white cursor-pointer';
+        const inactiveClass = 'px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer';
+
+        if (navHomeBtn) navHomeBtn.className = inactiveClass;
+        if (navSampleBtn) navSampleBtn.className = inactiveClass;
+        if (navEditorBtn) navEditorBtn.className = inactiveClass;
+
+        if (viewName === 'sample') {
+          sampleView.classList.remove('hidden');
+          if (navSampleBtn) navSampleBtn.className = activeClass;
+          if (topFormatBar) topFormatBar.classList.add('hidden');
+        } else if (viewName === 'editor') {
+          editorView.classList.remove('hidden');
+          if (navEditorBtn) navEditorBtn.className = activeClass;
+          if (topFormatBar) topFormatBar.classList.remove('hidden');
+        } else {
+          homeView.classList.remove('hidden');
+          if (navHomeBtn) navHomeBtn.className = activeClass;
+          if (topFormatBar) topFormatBar.classList.add('hidden');
+        }
+
+        requestAnimationFrame(syncTopPadding);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==================== FORMATTING TOOLBAR ====================
+      function captureSelectionRange() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          const range = sel.getRangeAt(0);
+          let node = range.commonAncestorContainer;
+          if (node && node.nodeType === 3) node = node.parentElement;
+          const editable = node ? node.closest('[contenteditable="true"]') : null;
+          if (editable) {
+            lastFocusedEditable = editable;
+            if (!range.collapsed && range.toString().trim().length > 0) {
+              savedSelectionRange = range.cloneRange();
+            }
           }
         }
-        target.dataset.highlighted = target.querySelector('mark, .rh-highlight') ? 'true' : 'false';
-      } else {
+      }
+
+      function restoreSelectionRange() {
+        if (!savedSelectionRange) return null;
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedSelectionRange);
+        return savedSelectionRange;
+      }
+
+      function getTargetEditable() {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          let node = sel.anchorNode;
+          if (node && node.nodeType === 3) node = node.parentElement;
+          const editable = node ? node.closest('[contenteditable="true"]') : null;
+          if (editable) return editable;
+        }
+        if (savedSelectionRange) {
+          let node = savedSelectionRange.commonAncestorContainer;
+          if (node && node.nodeType === 3) node = node.parentElement;
+          const editable = node ? node.closest('[contenteditable="true"]') : null;
+          if (editable) return editable;
+        }
+        if (document.activeElement && document.activeElement.getAttribute('contenteditable') === 'true') {
+          return document.activeElement;
+        }
+        return lastFocusedEditable;
+      }
+
+      function hasTextSelection() {
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return true;
+        return Boolean(savedSelectionRange && !savedSelectionRange.collapsed && savedSelectionRange.toString().trim().length > 0);
+      }
+
+      function isYellowColor(bg) {
+        if (!bg) return false;
+        const val = bg.toLowerCase().replace(/\s+/g, '');
+        return (
+          val === '#fef08a' ||
+          val === 'yellow' ||
+          val === 'rgb(254,240,138)' ||
+          val === 'rgba(254,240,138,1)' ||
+          val === 'rgb(255,255,0)' ||
+          val === 'rgba(255,255,0,1)'
+        );
+      }
+
+      function syncFormattingButtonStates(target) {
+        const boldBtn = document.getElementById('fmtBoldBtn');
+        const underlineBtn = document.getElementById('fmtUnderlineBtn');
+        const highlightBtn = document.getElementById('fmtHighlightBtn');
+        if (!target || !boldBtn || !underlineBtn || !highlightBtn) return;
+
         const comp = window.getComputedStyle(target);
-        const isHighlighted =
+        const isBold = comp.fontWeight === 'bold' || parseInt(comp.fontWeight, 10) >= 700;
+        const isUnderlined = comp.textDecorationLine.includes('underline');
+        const hasMark = Boolean(target.querySelector('mark, .rh-highlight'));
+        const hasHighlight =
           target.dataset.highlighted === 'true' ||
-          Boolean(target.querySelector('mark, .rh-highlight')) ||
+          hasMark ||
           isYellowColor(comp.backgroundColor);
 
-        if (isHighlighted) {
-          unwrapHighlightElements(target);
-          target.style.backgroundColor = '';
-          target.dataset.highlighted = 'false';
+        boldBtn.classList.toggle('is-active', isBold);
+        underlineBtn.classList.toggle('is-active', isUnderlined);
+        highlightBtn.classList.toggle('is-active', hasHighlight);
+      }
+
+      function toggleFormat(command) {
+        const target = getTargetEditable();
+        if (!target) {
+          showToast('पहले किसी टेक्स्ट पर टैप करें।');
+          return;
+        }
+
+        if (hasTextSelection()) {
+          restoreSelectionRange();
+          document.execCommand('styleWithCSS', false, true);
+          document.execCommand(command, false, null);
+          captureSelectionRange();
+        } else if (command === 'bold') {
+          const currentWeight = window.getComputedStyle(target).fontWeight;
+          const isBold = currentWeight === 'bold' || parseInt(currentWeight, 10) >= 700;
+          target.style.fontWeight = isBold ? '400' : '800';
+        } else if (command === 'underline') {
+          const isUnderlined = window.getComputedStyle(target).textDecorationLine.includes('underline');
+          target.style.textDecoration = isUnderlined ? 'none' : 'underline';
+        }
+
+        syncFormattingButtonStates(target);
+        triggerAutoSave();
+      }
+
+      function unwrapHighlightElements(container) {
+        container.querySelectorAll('mark, .rh-highlight').forEach(el => {
+          const parent = el.parentNode;
+          if (!parent) return;
+          while (el.firstChild) {
+            parent.insertBefore(el.firstChild, el);
+          }
+          parent.removeChild(el);
+        });
+        container.querySelectorAll('span[style*="background"]').forEach(sp => {
+          if (isYellowColor(sp.style.backgroundColor)) {
+            sp.style.backgroundColor = '';
+            if (!sp.getAttribute('style') || sp.getAttribute('style').trim() === '') {
+              const parent = sp.parentNode;
+              if (!parent) return;
+              while (sp.firstChild) {
+                parent.insertBefore(sp.firstChild, sp);
+              }
+              parent.removeChild(sp);
+            }
+          }
+        });
+        container.normalize();
+      }
+
+      function toggleHighlight() {
+        const target = getTargetEditable();
+        if (!target) {
+          showToast('पहले किसी टेक्स्ट पर टैप करें।');
+          return;
+        }
+
+        const sel = window.getSelection();
+        const liveRange = (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.toString().trim().length > 0)
+          ? sel.getRangeAt(0)
+          : (savedSelectionRange && !savedSelectionRange.collapsed && savedSelectionRange.toString().trim().length > 0
+              ? savedSelectionRange
+              : null);
+
+        if (liveRange && target.contains(liveRange.commonAncestorContainer)) {
+          restoreSelectionRange();
+          let node = liveRange.commonAncestorContainer;
+          if (node && node.nodeType === 3) node = node.parentElement;
+          const existingMark = node ? node.closest('mark, .rh-highlight') : null;
+
+          if (existingMark && target.contains(existingMark)) {
+            const parent = existingMark.parentNode;
+            while (existingMark.firstChild) {
+              parent.insertBefore(existingMark.firstChild, existingMark);
+            }
+            parent.removeChild(existingMark);
+            target.normalize();
+            savedSelectionRange = null;
+          } else {
+            try {
+              const extracted = liveRange.extractContents();
+              unwrapHighlightElements(extracted);
+              const mark = document.createElement('mark');
+              mark.className = 'rh-highlight';
+              mark.style.backgroundColor = '#fef08a';
+              mark.style.color = '#0f172a';
+              mark.style.padding = '0 2px';
+              mark.style.borderRadius = '2px';
+              mark.appendChild(extracted);
+              liveRange.insertNode(mark);
+              sel.removeAllRanges();
+              const afterRange = document.createRange();
+              afterRange.setStartAfter(mark);
+              afterRange.collapse(true);
+              sel.addRange(afterRange);
+              savedSelectionRange = null;
+            } catch (e) {
+              document.execCommand('styleWithCSS', false, true);
+              document.execCommand('hiliteColor', false, '#fef08a');
+              savedSelectionRange = null;
+            }
+          }
+          target.dataset.highlighted = target.querySelector('mark, .rh-highlight') ? 'true' : 'false';
         } else {
-          target.style.backgroundColor = '#fef08a';
-          target.dataset.highlighted = 'true';
-        }
-      }
+          const comp = window.getComputedStyle(target);
+          const isHighlighted =
+            target.dataset.highlighted === 'true' ||
+            Boolean(target.querySelector('mark, .rh-highlight')) ||
+            isYellowColor(comp.backgroundColor);
 
-      syncFormattingButtonStates(target);
-      triggerAutoSave();
-    }
-
-    function changeFontSize(delta) {
-      const target = getTargetEditable();
-      if (!target) {
-        showToast('पहले किसी टेक्स्ट पर टैप करें।');
-        return;
-      }
-      const currentSize = parseFloat(window.getComputedStyle(target).fontSize) || 14;
-      const nextSize = Math.min(34, Math.max(11, currentSize + delta * 1.5));
-      target.style.fontSize = nextSize + 'px';
-      triggerAutoSave();
-    }
-
-    function cycleTextColor() {
-      const target = getTargetEditable();
-      if (!target) {
-        showToast('पहले किसी टेक्स्ट पर टैप करें।');
-        return;
-      }
-
-      colorCycleIndex = (colorCycleIndex + 1) % COLOR_MODES.length;
-      const mode = COLOR_MODES[colorCycleIndex];
-
-      if (hasTextSelection()) {
-        if (!mode.hex) {
-          document.execCommand('removeFormat', false, null);
-          target.style.color = '';
-        } else {
-          document.execCommand('foreColor', false, mode.hex);
-        }
-      } else {
-        target.style.color = mode.hex || '';
-      }
-
-      const labelEl = document.getElementById('colorBtnLabel');
-      const dotEl = document.getElementById('colorSwatchDot');
-      if (labelEl) labelEl.textContent = 'Color: ' + mode.label;
-      if (dotEl) dotEl.style.backgroundColor = mode.dot;
-
-      triggerAutoSave();
-    }
-
-    // ==================== DRAG & DROP (MOUSE + TOUCH) ====================
-    function toggleDndMode() {
-      dndEnabled = !dndEnabled;
-      const btn = document.getElementById('toggleDndBtn');
-      if (dndEnabled) {
-        document.body.classList.remove('dnd-disabled');
-        btn.textContent = '✋ Drag & Drop: ON';
-        btn.className = 'px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer';
-      } else {
-        document.body.classList.add('dnd-disabled');
-        btn.textContent = '✋ Drag & Drop: OFF';
-        btn.className = 'px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer';
-      }
-    }
-
-    let activeDragEl = null;
-    let activeDragType = null;
-    let currentDropTarget = null;
-    let dropPosition = 'below';
-    let autoScrollTimer = null;
-    let lastPointerY = 0;
-
-    function clearDropIndicators() {
-      document.querySelectorAll('.drop-target-above, .drop-target-below').forEach(el => {
-        el.classList.remove('drop-target-above', 'drop-target-below');
-      });
-    }
-
-    function getMatchingItemFromPoint(clientX, clientY, dragType) {
-      const elements = document.elementsFromPoint(clientX, clientY);
-      for (const el of elements) {
-        const candidate = el.closest('[data-dnd-type]');
-        if (candidate && candidate !== activeDragEl && candidate.dataset.dndType === dragType) {
-          return { type: 'item', el: candidate };
-        }
-      }
-      if (dragType === 'section') {
-        for (const el of elements) {
-          const page = el.closest('.resume-page[data-dropzone="section"]');
-          if (page) {
-            return { type: 'page', el: page };
+          if (isHighlighted) {
+            unwrapHighlightElements(target);
+            target.style.backgroundColor = '';
+            target.dataset.highlighted = 'false';
+          } else {
+            target.style.backgroundColor = '#fef08a';
+            target.dataset.highlighted = 'true';
           }
         }
-      }
-      return null;
-    }
 
-    function startAutoScroll() {
-      stopAutoScroll();
-      autoScrollTimer = setInterval(() => {
-        if (!activeDragEl) return;
-        const edge = 90;
-        if (lastPointerY < edge) {
-          window.scrollBy(0, -10);
-        } else if (lastPointerY > window.innerHeight - edge) {
-          window.scrollBy(0, 10);
+        syncFormattingButtonStates(target);
+        triggerAutoSave();
+      }
+
+      function changeFontSize(delta) {
+        const target = getTargetEditable();
+        if (!target) {
+          showToast('पहले किसी टेक्स्ट पर टैप करें।');
+          return;
         }
-      }, 20);
-    }
-
-    function stopAutoScroll() {
-      if (autoScrollTimer) {
-        clearInterval(autoScrollTimer);
-        autoScrollTimer = null;
-      }
-    }
-
-    function handleReorderPointerDown(e) {
-      if (!dndEnabled) return;
-      const handle = e.target.closest('.drag-handle');
-      if (!handle) return;
-
-      const item = handle.closest('[data-dnd-type]');
-      if (!item) return;
-
-      e.preventDefault();
-      activeDragEl = item;
-      activeDragType = item.dataset.dndType;
-      lastPointerY = e.clientY;
-      activeDragEl.classList.add('dragging-active');
-
-      startAutoScroll();
-      document.addEventListener('pointermove', handleReorderPointerMove);
-      document.addEventListener('pointerup', handleReorderPointerUp);
-      document.addEventListener('pointercancel', handleReorderPointerUp);
-    }
-
-    function handleReorderPointerMove(e) {
-      if (!activeDragEl) return;
-      lastPointerY = e.clientY;
-
-      clearDropIndicators();
-      const hit = getMatchingItemFromPoint(e.clientX, e.clientY, activeDragType);
-      if (!hit) {
-        currentDropTarget = null;
-        return;
+        const currentSize = parseFloat(window.getComputedStyle(target).fontSize) || 14;
+        const nextSize = Math.min(34, Math.max(11, currentSize + delta * 1.5));
+        target.style.fontSize = nextSize + 'px';
+        triggerAutoSave();
       }
 
-      currentDropTarget = hit;
-      if (hit.type === 'item') {
-        const rect = hit.el.getBoundingClientRect();
-        if (e.clientY < rect.top + rect.height / 2) {
-          dropPosition = 'above';
-          hit.el.classList.add('drop-target-above');
+      function applyTextColor(colorHex) {
+        const target = getTargetEditable();
+        if (!target) {
+          showToast('पहले किसी टेक्स्ट पर टैप करें।');
+          return;
+        }
+        if (hasTextSelection()) {
+          restoreSelectionRange();
+          document.execCommand('styleWithCSS', false, true);
+          document.execCommand('foreColor', false, colorHex);
+          captureSelectionRange();
         } else {
-          dropPosition = 'below';
+          target.style.color = colorHex;
+        }
+        triggerAutoSave();
+      }
+
+      // ==================== DRAG & DROP REORDERING (MOUSE + TOUCH) ====================
+      let activeDragEl = null;
+      let activeDragType = null;
+      let currentDropTarget = null;
+      let dropPosition = 'below';
+      let autoScrollTimer = null;
+      let lastPointerY = 0;
+
+      function clearDropIndicators() {
+        document.querySelectorAll('.drop-target-above, .drop-target-below').forEach(el => {
+          el.classList.remove('drop-target-above', 'drop-target-below');
+        });
+      }
+
+      function getMatchingItemFromPoint(clientX, clientY, dragType) {
+        const elements = document.elementsFromPoint(clientX, clientY);
+        for (const el of elements) {
+          const candidate = el.closest('[data-dnd-type]');
+          if (candidate && candidate !== activeDragEl && candidate.dataset.dndType === dragType) {
+            return { type: 'item', el: candidate };
+          }
+        }
+        if (dragType === 'section') {
+          for (const el of elements) {
+            const page = el.closest('.resume-page[data-dropzone="section"]');
+            if (page) {
+              return { type: 'page', el: page };
+            }
+          }
+        }
+        return null;
+      }
+
+      function startAutoScroll() {
+        stopAutoScroll();
+        autoScrollTimer = setInterval(() => {
+          if (!activeDragEl) return;
+          const edge = 90;
+          if (lastPointerY < edge) {
+            window.scrollBy(0, -10);
+          } else if (lastPointerY > window.innerHeight - edge) {
+            window.scrollBy(0, 10);
+          }
+        }, 20);
+      }
+
+      function stopAutoScroll() {
+        if (autoScrollTimer) {
+          clearInterval(autoScrollTimer);
+          autoScrollTimer = null;
+        }
+      }
+
+      function handleReorderPointerDown(e) {
+        const handle = e.target.closest('.drag-handle');
+        if (!handle) return;
+        const item = handle.closest('[data-dnd-type]');
+        if (!item) return;
+
+        e.preventDefault();
+        activeDragEl = item;
+        activeDragType = item.dataset.dndType;
+        lastPointerY = e.clientY;
+        activeDragEl.classList.add('dragging-active');
+
+        startAutoScroll();
+        document.addEventListener('pointermove', handleReorderPointerMove);
+        document.addEventListener('pointerup', handleReorderPointerUp);
+        document.addEventListener('pointercancel', handleReorderPointerUp);
+      }
+
+      function handleReorderPointerMove(e) {
+        if (!activeDragEl) return;
+        lastPointerY = e.clientY;
+
+        clearDropIndicators();
+        const hit = getMatchingItemFromPoint(e.clientX, e.clientY, activeDragType);
+        if (!hit) {
+          currentDropTarget = null;
+          return;
+        }
+
+        currentDropTarget = hit;
+        if (hit.type === 'item') {
+          const rect = hit.el.getBoundingClientRect();
+          if (e.clientY < rect.top + rect.height / 2) {
+            dropPosition = 'above';
+            hit.el.classList.add('drop-target-above');
+          } else {
+            dropPosition = 'below';
+            hit.el.classList.add('drop-target-below');
+          }
+        } else if (hit.type === 'page') {
+          dropPosition = 'append';
           hit.el.classList.add('drop-target-below');
         }
-      } else if (hit.type === 'page') {
-        dropPosition = 'append';
-        hit.el.classList.add('drop-target-below');
       }
-    }
 
-    function handleReorderPointerUp() {
-      stopAutoScroll();
-      document.removeEventListener('pointermove', handleReorderPointerMove);
-      document.removeEventListener('pointerup', handleReorderPointerUp);
-      document.removeEventListener('pointercancel', handleReorderPointerUp);
+      function handleReorderPointerUp() {
+        stopAutoScroll();
+        document.removeEventListener('pointermove', handleReorderPointerMove);
+        document.removeEventListener('pointerup', handleReorderPointerUp);
+        document.removeEventListener('pointercancel', handleReorderPointerUp);
 
-      if (activeDragEl && currentDropTarget) {
-        if (currentDropTarget.type === 'item' && currentDropTarget.el.parentNode) {
-          if (dropPosition === 'above') {
-            currentDropTarget.el.parentNode.insertBefore(activeDragEl, currentDropTarget.el);
-          } else {
-            currentDropTarget.el.parentNode.insertBefore(activeDragEl, currentDropTarget.el.nextSibling);
+        if (activeDragEl && currentDropTarget) {
+          if (currentDropTarget.type === 'item' && currentDropTarget.el.parentNode) {
+            if (dropPosition === 'above') {
+              currentDropTarget.el.parentNode.insertBefore(activeDragEl, currentDropTarget.el);
+            } else {
+              currentDropTarget.el.parentNode.insertBefore(activeDragEl, currentDropTarget.el.nextSibling);
+            }
+          } else if (currentDropTarget.type === 'page') {
+            currentDropTarget.el.appendChild(activeDragEl);
           }
-        } else if (currentDropTarget.type === 'page') {
-          currentDropTarget.el.appendChild(activeDragEl);
+          triggerAutoSave();
         }
-        triggerAutoSave();
+
+        if (activeDragEl) {
+          activeDragEl.classList.remove('dragging-active');
+        }
+        clearDropIndicators();
+        activeDragEl = null;
+        activeDragType = null;
+        currentDropTarget = null;
       }
 
-      if (activeDragEl) {
-        activeDragEl.classList.remove('dragging-active');
-      }
-      clearDropIndicators();
-      activeDragEl = null;
-      activeDragType = null;
-      currentDropTarget = null;
-    }
-
-    // ==================== MOVABLE FLOATING TEXT BOXES ====================
-    function addFloatingTextBox() {
-      const page1 = document.getElementById('page1');
-      const box = document.createElement('div');
-      box.className = 'floating-textbox';
-      box.style.left = '40px';
-      box.style.top = '110px';
-      box.innerHTML = `
-        <div class="floating-drag-bar" title="कहीं भी खींचकर ले जाएं">
-          <span>✥ Move Box</span>
-          <button onclick="removeFloatingBox(this)" class="text-rose-600 font-black px-1 cursor-pointer">×</button>
-        </div>
-        <div contenteditable="true" class="text-sm font-semibold text-slate-900">यहाँ नया टेक्स्ट लिखें...</div>
-      `;
-      page1.appendChild(box);
-      triggerAutoSave();
-    }
-
-    function removeFloatingBox(btn) {
-      const box = btn.closest('.floating-textbox');
-      if (box) {
-        box.remove();
-        triggerAutoSave();
-      }
-    }
-
-    let activeBox = null;
-    let boxStartX = 0;
-    let boxStartY = 0;
-    let boxOrigLeft = 0;
-    let boxOrigTop = 0;
-
-    function handleBoxPointerDown(e) {
-      if (!dndEnabled) return;
-      const bar = e.target.closest('.floating-drag-bar');
-      if (!bar || e.target.tagName === 'BUTTON') return;
-
-      const box = bar.closest('.floating-textbox');
-      if (!box) return;
-
-      e.preventDefault();
-      activeBox = box;
-      boxStartX = e.clientX;
-      boxStartY = e.clientY;
-      boxOrigLeft = parseFloat(box.style.left) || box.offsetLeft;
-      boxOrigTop = parseFloat(box.style.top) || box.offsetTop;
-
-      document.addEventListener('pointermove', handleBoxPointerMove);
-      document.addEventListener('pointerup', handleBoxPointerUp);
-      document.addEventListener('pointercancel', handleBoxPointerUp);
-    }
-
-    function handleBoxPointerMove(e) {
-      if (!activeBox) return;
-      const page = activeBox.closest('.resume-page');
-      if (!page) return;
-      const maxLeft = Math.max(0, page.clientWidth - activeBox.offsetWidth);
-      const maxTop = Math.max(0, page.clientHeight - activeBox.offsetHeight);
-      const nextLeft = Math.min(maxLeft, Math.max(0, boxOrigLeft + (e.clientX - boxStartX)));
-      const nextTop = Math.min(maxTop, Math.max(0, boxOrigTop + (e.clientY - boxStartY)));
-      activeBox.style.left = nextLeft + 'px';
-      activeBox.style.top = nextTop + 'px';
-    }
-
-    function handleBoxPointerUp() {
-      document.removeEventListener('pointermove', handleBoxPointerMove);
-      document.removeEventListener('pointerup', handleBoxPointerUp);
-      document.removeEventListener('pointercancel', handleBoxPointerUp);
-      if (activeBox) {
-        triggerAutoSave();
-        activeBox = null;
-      }
-    }
-
-    // ==================== ADD / REMOVE LINES & ROWS ====================
-    function addPersonalField() {
-      const container = document.getElementById('topPersonalFields');
-      const row = document.createElement('div');
-      row.className = 'dnd-item flex items-center gap-2';
-      row.setAttribute('data-dnd-type', 'personal-top');
-      row.innerHTML = `
-        <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-        <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Field:-</span>
-        <span contenteditable="true" class="flex-1 min-w-0">Details here</span>
-        <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
-      `;
-      container.appendChild(row);
-      triggerAutoSave();
-    }
-
-    function addEduRow() {
-      const tbody = document.getElementById('eduTableBody');
-      const nextNum = tbody.children.length + 1;
-      const tr = document.createElement('tr');
-      tr.className = 'dnd-item';
-      tr.setAttribute('data-dnd-type', 'edu-row');
-      tr.innerHTML = `
-        <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
-        <td contenteditable="true">${nextNum}</td>
-        <td contenteditable="true">Degree</td>
-        <td contenteditable="true">Board / Univ.</td>
-        <td contenteditable="true">2026</td>
-        <td class="edit-only"><button onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
-      `;
-      tbody.appendChild(tr);
-      triggerAutoSave();
-    }
-
-    function deleteLastEduRow() {
-      const tbody = document.getElementById('eduTableBody');
-      if (tbody.lastElementChild) {
-        tbody.removeChild(tbody.lastElementChild);
-        triggerAutoSave();
-      }
-    }
-
-    function removeRow(btn) {
-      const tr = btn.closest('tr');
-      if (tr) {
-        tr.remove();
-        triggerAutoSave();
-      }
-    }
-
-    function addListLine(containerId, defaultText, dndType) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      const row = document.createElement('div');
-      row.className = 'dnd-item flex items-center justify-between gap-2';
-      row.setAttribute('data-dnd-type', dndType);
-      row.innerHTML = `
-        <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
-        <div contenteditable="true" class="flex-1">${defaultText}</div>
-        <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-      `;
-      container.appendChild(row);
-      triggerAutoSave();
-    }
-
-    function addWorkEntry() {
-      const container = document.getElementById('workDetailsList');
-      if (!container) return;
-      const nextNum = container.children.length + 1;
-      const item = document.createElement('div');
-      item.className = 'dnd-item work-item border-b border-slate-100 pb-3';
-      item.setAttribute('data-dnd-type', 'work-entry');
-      item.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
-          <div class="flex-1 space-y-1">
-            <p contenteditable="true" class="font-extrabold text-base">${nextNum}. Company / Organization Name</p>
-            <p contenteditable="true" class="font-semibold text-slate-700">Date Of Joining:- DD-MM-YYYY To Till Time</p>
-            <p contenteditable="true" class="text-slate-600">Role / Responsibilities:- Describe your role here</p>
+      // ==================== MOVABLE FLOATING TEXT BOXES ====================
+      function addTextBox() {
+        const page1 = document.getElementById('page1');
+        if (!page1) return;
+        const box = document.createElement('div');
+        box.className = 'floating-textbox';
+        box.style.left = '36px';
+        box.style.top = '115px';
+        box.innerHTML = `
+          <div class="floating-drag-bar" title="कहीं भी खींचकर ले जाएं">
+            <span>✥ Move Box</span>
+            <button type="button" onclick="removeFloatingBox(this)" class="text-rose-600 font-black px-1 cursor-pointer">×</button>
           </div>
-          <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
-        </div>
-      `;
-      container.appendChild(item);
-      triggerAutoSave();
-    }
+          <div contenteditable="true" class="text-sm font-semibold text-slate-900">यहाँ नया टेक्स्ट लिखें...</div>
+        `;
+        page1.appendChild(box);
+        triggerAutoSave();
+        showToast('✅ मूवेबल टेक्स्ट बॉक्स जोड़ा गया!');
+      }
 
-    function addBottomPersonalRow() {
-      const container = document.getElementById('bottomPersonalList');
-      if (!container) return;
-      const row = document.createElement('div');
-      row.className = 'dnd-item flex items-center justify-between gap-2';
-      row.setAttribute('data-dnd-type', 'personal-bottom');
-      row.innerHTML = `
-        <div class="flex items-center gap-2 flex-1">
-          <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
-          <span contenteditable="true" class="w-32 shrink-0 font-medium">New Field</span>
-          <span class="font-bold">:</span>
-          <span contenteditable="true" class="flex-1">Details here</span>
-        </div>
-        <button onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
-      `;
-      container.appendChild(row);
-      triggerAutoSave();
-    }
+      function removeFloatingBox(btn) {
+        const box = btn.closest('.floating-textbox');
+        if (box) {
+          box.remove();
+          triggerAutoSave();
+        }
+      }
 
-    function removeLine(btn) {
-      const item = btn.closest('.dnd-item');
-      if (item) {
-        item.remove();
+      let activeBox = null;
+      let boxStartX = 0;
+      let boxStartY = 0;
+      let boxOrigLeft = 0;
+      let boxOrigTop = 0;
+
+      function handleBoxPointerDown(e) {
+        const bar = e.target.closest('.floating-drag-bar');
+        if (!bar || e.target.tagName === 'BUTTON') return;
+        const box = bar.closest('.floating-textbox');
+        if (!box) return;
+
+        e.preventDefault();
+        activeBox = box;
+        boxStartX = e.clientX;
+        boxStartY = e.clientY;
+        boxOrigLeft = parseFloat(box.style.left) || box.offsetLeft;
+        boxOrigTop = parseFloat(box.style.top) || box.offsetTop;
+
+        document.addEventListener('pointermove', handleBoxPointerMove);
+        document.addEventListener('pointerup', handleBoxPointerUp);
+        document.addEventListener('pointercancel', handleBoxPointerUp);
+      }
+
+      function handleBoxPointerMove(e) {
+        if (!activeBox) return;
+        const page = activeBox.closest('.resume-page');
+        if (!page) return;
+        const maxLeft = Math.max(0, page.clientWidth - activeBox.offsetWidth);
+        const maxTop = Math.max(0, page.clientHeight - activeBox.offsetHeight);
+        const nextLeft = Math.min(maxLeft, Math.max(0, boxOrigLeft + (e.clientX - boxStartX)));
+        const nextTop = Math.min(maxTop, Math.max(0, boxOrigTop + (e.clientY - boxStartY)));
+        activeBox.style.left = nextLeft + 'px';
+        activeBox.style.top = nextTop + 'px';
+      }
+
+      function handleBoxPointerUp() {
+        document.removeEventListener('pointermove', handleBoxPointerMove);
+        document.removeEventListener('pointerup', handleBoxPointerUp);
+        document.removeEventListener('pointercancel', handleBoxPointerUp);
+        if (activeBox) {
+          triggerAutoSave();
+          activeBox = null;
+        }
+      }
+
+      // ==================== ADD / REMOVE LINES & ROWS ====================
+      function addPersonalField() {
+        const container = document.getElementById('topPersonalFields');
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'dnd-item flex items-center gap-2';
+        row.setAttribute('data-dnd-type', 'personal-top');
+        row.innerHTML = `
+          <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+          <span contenteditable="true" class="font-bold w-[88px] sm:w-[115px] shrink-0">Field:-</span>
+          <span contenteditable="true" class="flex-1 min-w-0">Details here</span>
+          <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer shrink-0">×</button>
+        `;
+        container.appendChild(row);
         triggerAutoSave();
       }
-    }
 
-    // ==================== PASSPORT PHOTO UPLOAD ====================
-    function applyPhotoData(dataUrl) {
-      const img = document.getElementById('passportPhotoImg');
-      const placeholder = document.getElementById('photoPlaceholder');
-      const clearBtn = document.getElementById('clearPhotoBtn');
-      const box = document.getElementById('passportPhotoBox');
-      if (!img || !placeholder) return;
-
-      img.src = dataUrl;
-      img.classList.remove('hidden');
-      placeholder.classList.add('hidden');
-      if (clearBtn) clearBtn.classList.remove('hidden');
-      if (box) {
-        box.classList.remove('border-dashed', 'border-indigo-400');
-        box.classList.add('border-solid', 'border-slate-400');
+      function addEduRow() {
+        const tbody = document.getElementById('eduTableBody');
+        if (!tbody) return;
+        const nextNum = tbody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.className = 'dnd-item';
+        tr.setAttribute('data-dnd-type', 'edu-row');
+        tr.innerHTML = `
+          <td class="edit-only"><span class="drag-handle" title="रो ऊपर-नीचे करें">⋮⋮</span></td>
+          <td contenteditable="true">${nextNum}</td>
+          <td contenteditable="true">Degree</td>
+          <td contenteditable="true">Board / Univ.</td>
+          <td contenteditable="true">2026</td>
+          <td contenteditable="true">80%</td>
+          <td class="edit-only"><button type="button" onclick="removeRow(this)" class="text-rose-600 font-bold text-base leading-none cursor-pointer">×</button></td>
+        `;
+        tbody.appendChild(tr);
+        triggerAutoSave();
       }
-    }
 
-    function onPhotoSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        applyPhotoData(dataUrl);
+      function deleteLastEduRow() {
+        const tbody = document.getElementById('eduTableBody');
+        if (tbody && tbody.lastElementChild) {
+          tbody.removeChild(tbody.lastElementChild);
+          triggerAutoSave();
+        }
+      }
+
+      function removeRow(btn) {
+        const tr = btn.closest('tr');
+        if (tr) {
+          tr.remove();
+          triggerAutoSave();
+        }
+      }
+
+      function addListLine(containerId, defaultText, dndType) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'dnd-item flex items-center justify-between gap-2';
+        row.setAttribute('data-dnd-type', dndType);
+        row.innerHTML = `
+          <span class="drag-handle edit-only" title="लाइन ऊपर-नीचे करें">⋮⋮</span>
+          <div contenteditable="true" class="flex-1">${defaultText}</div>
+          <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+        `;
+        container.appendChild(row);
+        triggerAutoSave();
+      }
+
+      function addWorkEntry() {
+        const container = document.getElementById('workDetailsList');
+        if (!container) return;
+        const nextNum = container.children.length + 1;
+        const item = document.createElement('div');
+        item.className = 'dnd-item work-item border-b border-slate-200 pb-4';
+        item.setAttribute('data-dnd-type', 'work-entry');
+        item.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="drag-handle edit-only mt-1" title="एंट्री ऊपर-नीचे करें">⋮⋮</span>
+            <div class="flex-1 space-y-1">
+              <p contenteditable="true" class="font-extrabold text-base text-slate-900">${nextNum}. Company Pvt Ltd</p>
+              <p contenteditable="true" class="font-semibold text-slate-800">Designation:- Role Title</p>
+              <p contenteditable="true" class="text-slate-700">Joining Date:- 01-01-2025</p>
+              <p contenteditable="true" class="text-slate-700">Last Working Date:- 01-01-2026</p>
+              <p contenteditable="true" class="text-slate-700 mt-1.5">Role/ Describe key role and responsibilities here.</p>
+            </div>
+            <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1.5 text-base cursor-pointer">×</button>
+          </div>
+        `;
+        container.appendChild(item);
+        triggerAutoSave();
+      }
+
+      function addBottomPersonalRow() {
+        const container = document.getElementById('bottomPersonalList');
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'dnd-item flex items-center justify-between gap-2';
+        row.setAttribute('data-dnd-type', 'personal-bottom');
+        row.innerHTML = `
+          <div class="flex items-center gap-2 flex-1">
+            <span class="drag-handle edit-only" title="रो ऊपर-नीचे करें">⋮⋮</span>
+            <span contenteditable="true" class="w-32 shrink-0 font-medium">New Field</span>
+            <span class="font-bold">:</span>
+            <span contenteditable="true" class="flex-1">Details here</span>
+          </div>
+          <button type="button" onclick="removeLine(this)" class="edit-only text-rose-600 font-bold px-1 cursor-pointer">×</button>
+        `;
+        container.appendChild(row);
+        triggerAutoSave();
+      }
+
+      function removeLine(btn) {
+        const item = btn.closest('.dnd-item');
+        if (item) {
+          item.remove();
+          triggerAutoSave();
+        }
+      }
+
+      // ==================== PASSPORT PHOTO UPLOAD ====================
+      function applyPhotoData(dataUrl) {
+        const img = document.getElementById('passportPhotoImg');
+        const placeholder = document.getElementById('photoPlaceholder');
+        const clearBtn = document.getElementById('clearPhotoBtn');
+        const box = document.getElementById('passportPhotoBox');
+        if (!img || !placeholder) return;
+
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (box) {
+          box.classList.remove('border-dashed', 'border-indigo-400');
+          box.classList.add('border-solid', 'border-slate-500');
+        }
+      }
+
+      function onPhotoSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const dataUrl = e.target.result;
+          applyPhotoData(dataUrl);
+          try {
+            localStorage.setItem(PHOTO_KEY, dataUrl);
+          } catch (err) {}
+          triggerAutoSave();
+          showToast('✅ पासपोर्ट फोटो अपलोड हो गई है!');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearPassportPhoto(event) {
+        if (event) event.stopPropagation();
+        const img = document.getElementById('passportPhotoImg');
+        const placeholder = document.getElementById('photoPlaceholder');
+        const clearBtn = document.getElementById('clearPhotoBtn');
+        const box = document.getElementById('passportPhotoBox');
+        const input = document.getElementById('photoFileInput');
+
+        if (img) {
+          img.removeAttribute('src');
+          img.classList.add('hidden');
+        }
+        if (placeholder) placeholder.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (input) input.value = '';
+        if (box) {
+          box.classList.add('border-dashed', 'border-indigo-400');
+          box.classList.remove('border-solid', 'border-slate-500');
+        }
         try {
-          localStorage.setItem(PHOTO_KEY, dataUrl);
+          localStorage.removeItem(PHOTO_KEY);
         } catch (err) {}
         triggerAutoSave();
-        showToast('✅ पासपोर्ट फोटो अपलोड हो गई है!');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearPassportPhoto(event) {
-      if (event) event.stopPropagation();
-      const img = document.getElementById('passportPhotoImg');
-      const placeholder = document.getElementById('photoPlaceholder');
-      const clearBtn = document.getElementById('clearPhotoBtn');
-      const box = document.getElementById('passportPhotoBox');
-      const input = document.getElementById('photoFileInput');
-
-      if (img) {
-        img.removeAttribute('src');
-        img.classList.add('hidden');
+        showToast('फोटो हटा दी गई है।');
       }
-      if (placeholder) placeholder.classList.remove('hidden');
-      if (clearBtn) clearBtn.classList.add('hidden');
-      if (input) input.value = '';
-      if (box) {
-        box.classList.add('border-dashed', 'border-indigo-400');
-        box.classList.remove('border-solid', 'border-slate-400');
-      }
-      try {
-        localStorage.removeItem(PHOTO_KEY);
-      } catch (err) {}
-      triggerAutoSave();
-      showToast('फोटो हटा दी गई है।');
-    }
 
-    // ==================== CLEAR / RESET SAMPLE DATA ====================
-    function clearSampleData() {
-      const docEl = document.getElementById('resumeDocument');
-      if (!docEl) return;
+      // ==================== CLEAR ALL & RESET SAMPLE DATA ====================
+      function clearSampleData() {
+        const docEl = document.getElementById('resumeDocument');
+        if (!docEl) return;
 
-      docEl.querySelectorAll('#topPersonalFields .dnd-item').forEach(row => {
-        const spans = row.querySelectorAll('span[contenteditable="true"]');
-        if (spans.length >= 2) {
-          spans[1].textContent = 'Type here';
-        }
-      });
-
-      const objP = docEl.querySelector('#page1 p[contenteditable="true"]');
-      if (objP) objP.textContent = 'Write your career objective here...';
-
-      docEl.querySelectorAll('#eduTableBody tr').forEach((tr, idx) => {
-        const cells = tr.querySelectorAll('td[contenteditable="true"]');
-        if (cells[0]) cells[0].textContent = String(idx + 1);
-        if (cells[1]) cells[1].textContent = '';
-        if (cells[2]) cells[2].textContent = '';
-        if (cells[3]) cells[3].textContent = '';
-      });
-
-      docEl.querySelectorAll('#skillsList [contenteditable="true"]').forEach((el, i) => {
-        el.textContent = `${i + 1}- `;
-      });
-
-      docEl.querySelectorAll('#hobbiesList [contenteditable="true"]').forEach(el => {
-        el.textContent = '• ';
-      });
-
-      docEl.querySelectorAll('#workDetailsList .work-item').forEach((item, i) => {
-        const ps = item.querySelectorAll('p[contenteditable="true"]');
-        if (ps[0]) ps[0].textContent = `${i + 1}. Company Name`;
-        if (ps[1]) ps[1].textContent = 'Date Of Joining:- ';
-        if (ps[2]) ps[2].textContent = 'Role / Responsibilities:- ';
-      });
-
-      docEl.querySelectorAll('#achievementsList [contenteditable="true"]').forEach((el, i) => {
-        el.textContent = `${i + 1}- `;
-      });
-
-      docEl.querySelectorAll('#bottomPersonalList .dnd-item').forEach(row => {
-        const spans = row.querySelectorAll('span[contenteditable="true"]');
-        if (spans.length >= 2) {
-          spans[1].textContent = '';
-        }
-      });
-
-      const sigEl = docEl.querySelector('#page3 .flex.justify-between.items-end > div[contenteditable="true"]');
-      if (sigEl) sigEl.textContent = 'YOUR NAME';
-
-      triggerAutoSave();
-      showToast('🧹 सैंपल डेटा साफ़ कर दिया गया है, अब अपनी जानकारी लिखें।');
-    }
-
-    function resetSampleData() {
-      const docEl = document.getElementById('resumeDocument');
-      if (!docEl || !initialTemplateHTML) return;
-      docEl.innerHTML = initialTemplateHTML;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(PHOTO_KEY);
-      } catch (e) {}
-      showToast('🔄 सैंपल डेटा वापस रीसेट कर दिया गया है।');
-    }
-
-    // ==================== DIRECT ONE-CLICK PDF DOWNLOAD ====================
-    async function downloadDirectPdf() {
-      const topBtn = document.getElementById('downloadPdfBtn');
-      const bottomBtn = document.getElementById('downloadPdfBottomBtn');
-      const origTopText = topBtn ? topBtn.innerHTML : '⬇️ Download PDF';
-      const origBottomText = bottomBtn ? bottomBtn.innerHTML : '⬇️ Download PDF';
-
-      if (topBtn) {
-        topBtn.disabled = true;
-        topBtn.innerHTML = '⏳ PDF बन रही है...';
-      }
-      if (bottomBtn) {
-        bottomBtn.disabled = true;
-        bottomBtn.innerHTML = '⏳ PDF बन रही है...';
-      }
-      showToast('⏳ आपकी 3-पेज PDF तैयार हो रही है, कृपया प्रतीक्षा करें...');
-
-      try {
-        if (typeof html2pdf === 'undefined') {
-          throw new Error('html2pdf library not loaded');
-        }
-
-        // Detect candidate name for clean filename
-        let fileName = 'Pwn_K_Resume.pdf';
-        const firstFieldRow = document.querySelector('#topPersonalFields .dnd-item');
-        if (firstFieldRow) {
-          const spans = firstFieldRow.querySelectorAll('span[contenteditable="true"]');
+        docEl.querySelectorAll('#topPersonalFields .dnd-item').forEach(row => {
+          const spans = row.querySelectorAll('span[contenteditable="true"]');
           if (spans.length >= 2) {
-            const rawName = spans[1].textContent.trim().replace(/[^a-zA-Z0-9\s_-]/g, '').replace(/\s+/g, '_');
-            if (rawName && rawName !== 'Type_here') {
-              fileName = `${rawName}_Resume.pdf`;
-            }
+            spans[1].textContent = 'Type here';
           }
-        }
-
-        // Build clean off-screen clone with only the 3 resume pages
-        const wrapper = document.createElement('div');
-        wrapper.style.width = '794px';
-        wrapper.style.background = '#ffffff';
-        wrapper.style.margin = '0';
-        wrapper.style.padding = '0';
-
-        const pages = document.querySelectorAll('#resumeDocument .resume-page');
-        pages.forEach((page, idx) => {
-          const pageClone = page.cloneNode(true);
-          pageClone.querySelectorAll('.no-print, .edit-only, .drag-handle, .floating-drag-bar').forEach(el => el.remove());
-
-          // Hide empty photo placeholder box in exported PDF if no photo uploaded
-          const photoImg = pageClone.querySelector('#passportPhotoImg');
-          const photoSlot = pageClone.querySelector('#photoUploadSlot');
-          const personalBlock = pageClone.querySelector('#personalPhotoBlock');
-          const hasPhoto = photoImg && !photoImg.classList.contains('hidden') && photoImg.getAttribute('src');
-
-          if (photoSlot && !hasPhoto) {
-            photoSlot.remove();
-            if (personalBlock) {
-              personalBlock.style.paddingRight = '0';
-              personalBlock.style.minHeight = 'auto';
-            }
-          } else if (hasPhoto && personalBlock) {
-            personalBlock.style.display = 'block';
-            personalBlock.style.position = 'relative';
-            personalBlock.style.paddingRight = '132px';
-            personalBlock.style.minHeight = '134px';
-            if (photoSlot) {
-              photoSlot.style.position = 'absolute';
-              photoSlot.style.top = '2px';
-              photoSlot.style.right = '0';
-            }
-            const photoBox = pageClone.querySelector('#passportPhotoBox');
-            if (photoBox) {
-              photoBox.style.borderStyle = 'solid';
-              photoBox.style.borderColor = '#334155';
-            }
-          }
-
-          pageClone.style.width = '794px';
-          pageClone.style.maxWidth = '794px';
-          pageClone.style.minHeight = '1115px';
-          pageClone.style.margin = '0';
-          pageClone.style.padding = '36px 42px';
-          pageClone.style.border = 'none';
-          pageClone.style.borderRadius = '0';
-          pageClone.style.boxShadow = 'none';
-          pageClone.style.background = '#ffffff';
-          if (idx < pages.length - 1) {
-            pageClone.style.pageBreakAfter = 'always';
-            pageClone.style.breakAfter = 'page';
-          }
-
-          pageClone.querySelectorAll('.floating-textbox').forEach(box => {
-            box.style.border = 'none';
-            box.style.boxShadow = 'none';
-            box.style.background = 'transparent';
-            box.style.padding = '0';
-          });
-
-          pageClone.querySelectorAll('[contenteditable="true"]').forEach(ed => {
-            ed.removeAttribute('contenteditable');
-            ed.style.boxShadow = 'none';
-            ed.style.padding = '0';
-          });
-
-          wrapper.appendChild(pageClone);
         });
 
-        const opt = {
-          margin: 0,
-          filename: fileName,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
-          jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'] }
-        };
+        const objP = docEl.querySelector('#page1 p[contenteditable="true"]');
+        if (objP) objP.textContent = 'Write your career objective here...';
 
-        await html2pdf().set(opt).from(wrapper).save();
-        showToast(`✅ ${fileName} सफलतापूर्वक डाउनलोड हो गई!`);
-      } catch (err) {
-        console.error('PDF generation error:', err);
-        showToast('⚠️ डायरेक्ट PDF में समस्या आई, Print विकल्प खुल रहा है...');
-        window.print();
-      } finally {
-        if (topBtn) {
-          topBtn.disabled = false;
-          topBtn.innerHTML = origTopText;
-        }
+        docEl.querySelectorAll('#eduTableBody tr').forEach((tr, idx) => {
+          const cells = tr.querySelectorAll('td[contenteditable="true"]');
+          if (cells[0]) cells[0].textContent = String(idx + 1);
+          if (cells[1]) cells[1].textContent = '';
+          if (cells[2]) cells[2].textContent = '';
+          if (cells[3]) cells[3].textContent = '';
+          if (cells[4]) cells[4].textContent = '';
+        });
+
+        docEl.querySelectorAll('#skillsList [contenteditable="true"]').forEach((el, i) => {
+          el.textContent = `${i + 1}- `;
+        });
+
+        docEl.querySelectorAll('#hobbiesList [contenteditable="true"]').forEach(el => {
+          el.textContent = '• ';
+        });
+
+        docEl.querySelectorAll('#workDetailsList .work-item').forEach((item, i) => {
+          const ps = item.querySelectorAll('p[contenteditable="true"]');
+          if (ps[0]) ps[0].textContent = `${i + 1}. Company Name`;
+          if (ps[1]) ps[1].textContent = 'Designation:- ';
+          if (ps[2]) ps[2].textContent = 'Joining Date:- ';
+          if (ps[3]) ps[3].textContent = 'Last Working Date:- ';
+          if (ps[4]) ps[4].textContent = 'Role/ ';
+        });
+
+        docEl.querySelectorAll('#achievementsList [contenteditable="true"]').forEach((el, i) => {
+          el.textContent = `${i + 1}- `;
+        });
+
+        docEl.querySelectorAll('#bottomPersonalList .dnd-item').forEach(row => {
+          const spans = row.querySelectorAll('span[contenteditable="true"]');
+          if (spans.length >= 2) {
+            spans[1].textContent = '';
+          }
+        });
+
+        const sigEl = docEl.querySelector('#page3 .flex.justify-between.items-end > div[contenteditable="true"]');
+        if (sigEl) sigEl.textContent = '(YOUR NAME)';
+
+        triggerAutoSave();
+        showToast('🧹 सैंपल डेटा साफ़ कर दिया गया है, अब अपनी जानकारी लिखें।');
+      }
+
+      function resetSampleData() {
+        const docEl = document.getElementById('resumeDocument');
+        if (!docEl || !initialTemplateHTML) return;
+        docEl.innerHTML = initialTemplateHTML;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(PHOTO_KEY);
+        } catch (e) {}
+        showToast('🔄 सैंपल डेटा वापस रीसेट कर दिया गया है।');
+      }
+
+      // ==================== EXPORT: FULL-PAGE HIGH-DPI 3-PAGE PDF DOWNLOAD ====================
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          const existing = document.querySelector(`script[src="${src}"]`);
+          if (existing) {
+            if (typeof window.html2pdf !== 'undefined') return resolve(window.html2pdf);
+            existing.addEventListener('load', () => resolve(window.html2pdf));
+            existing.addEventListener('error', reject);
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = src;
+          script.async = true;
+          script.onload = () => resolve(window.html2pdf);
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function downloadDirectPdf() {
+        const bottomBtn = document.getElementById('downloadPdfBottomBtn');
+        const origBottomText = bottomBtn ? bottomBtn.innerHTML : '⬇️ Download PDF';
+
         if (bottomBtn) {
-          bottomBtn.disabled = false;
-          bottomBtn.innerHTML = origBottomText;
+          bottomBtn.disabled = true;
+          bottomBtn.innerHTML = '⏳ PDF बन रही है...';
+        }
+        showToast('⏳ प्रिव्यू जैसा सुंदर और भरा-भरा 3-पेज PDF तैयार हो रहा है...');
+
+        let stageHost = null;
+
+        try {
+          const html2pdfLib = typeof window.html2pdf !== 'undefined'
+            ? window.html2pdf
+            : await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+
+          if (!html2pdfLib) {
+            throw new Error('html2pdf unavailable');
+          }
+
+          let fileName = 'Pwn_K_CV_Resume_King.pdf';
+          const firstFieldRow = document.querySelector('#topPersonalFields .dnd-item');
+          if (firstFieldRow) {
+            const spans = firstFieldRow.querySelectorAll('span[contenteditable="true"]');
+            const rawName = spans.length >= 2 ? spans[1].textContent.trim() : '';
+            if (rawName && rawName !== 'Type here') {
+              const safeName = rawName.replace(/[^a-zA-Z0-9\u0900-\u097F_-]+/g, '_').replace(/^_+|_+$/g, '');
+              if (safeName) {
+                fileName = safeName + '_Resume.pdf';
+              }
+            }
+          }
+
+          // Off-screen full-width A4 render container so layout & spacing match preview 1:1
+          stageHost = document.createElement('div');
+          stageHost.style.position = 'fixed';
+          stageHost.style.left = '-10000px';
+          stageHost.style.top = '0';
+          stageHost.style.width = '794px';
+          stageHost.style.background = '#ffffff';
+          stageHost.style.zIndex = '-1';
+
+          const wrapper = document.createElement('div');
+          wrapper.style.width = '794px';
+          wrapper.style.background = '#ffffff';
+          wrapper.style.margin = '0';
+          wrapper.style.padding = '0';
+
+          const pages = document.querySelectorAll('#resumeDocument .resume-page');
+          pages.forEach((page, idx) => {
+            const pageClone = page.cloneNode(true);
+            pageClone.querySelectorAll('.no-print, .edit-only, .drag-handle, .floating-drag-bar').forEach(el => el.remove());
+
+            const photoImg = pageClone.querySelector('#passportPhotoImg');
+            const photoSlot = pageClone.querySelector('#photoUploadSlot');
+            const personalBlock = pageClone.querySelector('#personalPhotoBlock');
+            const hasPhoto = photoImg && !photoImg.classList.contains('hidden') && photoImg.getAttribute('src');
+
+            if (photoSlot && !hasPhoto) {
+              photoSlot.remove();
+              if (personalBlock) {
+                personalBlock.style.paddingRight = '0';
+                personalBlock.style.minHeight = 'auto';
+              }
+            } else if (hasPhoto && personalBlock) {
+              personalBlock.style.display = 'block';
+              personalBlock.style.position = 'relative';
+              personalBlock.style.paddingRight = '136px';
+              personalBlock.style.minHeight = '136px';
+              if (photoSlot) {
+                photoSlot.style.position = 'absolute';
+                photoSlot.style.top = '2px';
+                photoSlot.style.right = '0';
+              }
+              const photoBox = pageClone.querySelector('#passportPhotoBox');
+              if (photoBox) {
+                photoBox.style.borderStyle = 'solid';
+                photoBox.style.borderColor = '#334155';
+              }
+            }
+
+            // Full A4 page proportions (794px x 1122px @ 96dpi = 210mm x 297mm)
+            pageClone.style.width = '794px';
+            pageClone.style.maxWidth = '794px';
+            pageClone.style.height = '1122px';
+            pageClone.style.maxHeight = '1122px';
+            pageClone.style.minHeight = '1122px';
+            pageClone.style.overflow = 'hidden';
+            pageClone.style.boxSizing = 'border-box';
+            pageClone.style.margin = '0';
+            pageClone.style.padding = '40px 46px';
+            pageClone.style.border = 'none';
+            pageClone.style.borderTop = '5px solid #1e293b';
+            pageClone.style.borderRadius = '0';
+            pageClone.style.boxShadow = 'none';
+            pageClone.style.background = '#ffffff';
+            pageClone.style.display = 'flex';
+            pageClone.style.flexDirection = 'column';
+            pageClone.style.justifyContent = 'space-between';
+            pageClone.style.pageBreakInside = 'avoid';
+            pageClone.style.breakInside = 'avoid';
+
+            if (idx < pages.length - 1) {
+              pageClone.style.pageBreakAfter = 'always';
+              pageClone.style.breakAfter = 'page';
+            } else {
+              pageClone.style.pageBreakAfter = 'auto';
+              pageClone.style.breakAfter = 'auto';
+            }
+
+            pageClone.querySelectorAll('.floating-textbox').forEach(box => {
+              box.style.border = 'none';
+              box.style.boxShadow = 'none';
+              box.style.background = 'transparent';
+              box.style.padding = '0';
+            });
+
+            pageClone.querySelectorAll('[contenteditable="true"]').forEach(ed => {
+              ed.removeAttribute('contenteditable');
+              ed.style.boxShadow = 'none';
+              ed.style.padding = '0';
+            });
+
+            wrapper.appendChild(pageClone);
+          });
+
+          stageHost.appendChild(wrapper);
+          document.body.appendChild(stageHost);
+
+          const opt = {
+            margin: 0,
+            filename: fileName,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+              scale: 2.5,
+              useCORS: true,
+              letterRendering: true,
+              width: 794,
+              windowWidth: 794,
+              scrollX: 0,
+              scrollY: 0
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'], avoid: '.resume-page' }
+          };
+
+          await html2pdfLib().set(opt).from(wrapper).save();
+          showToast(`✅ ${fileName} (3 Full Pages) सफलतापूर्वक डाउनलोड हो गई!`);
+        } catch (err) {
+          showToast('⚠️ Print विकल्प खुल रहा है...');
+          window.print();
+        } finally {
+          if (stageHost && stageHost.parentNode) {
+            stageHost.parentNode.removeChild(stageHost);
+          }
+          if (bottomBtn) {
+            bottomBtn.disabled = false;
+            bottomBtn.innerHTML = origBottomText;
+          }
         }
       }
-    }
 
-    // ==================== WORD (.DOC) DOWNLOAD ====================
-    function downloadWordDoc() {
-      const clone = document.getElementById('resumeDocument').cloneNode(true);
-      clone.querySelectorAll('.no-print, .edit-only, .drag-handle, .floating-drag-bar').forEach(el => el.remove());
+      // ==================== EXPORT: PRINT RESUME ====================
+      function printResume() {
+        window.print();
+      }
 
-      const photoImg = clone.querySelector('#passportPhotoImg');
-      const photoSlot = clone.querySelector('#photoUploadSlot');
-      const personalBlock = clone.querySelector('#personalPhotoBlock');
-      const leftFieldsContainer = clone.querySelector('#topPersonalFields');
+      // ==================== EXPORT: DOWNLOAD WORD (.DOC) ====================
+      function downloadWordDoc() {
+        const clone = document.getElementById('resumeDocument').cloneNode(true);
+        clone.querySelectorAll('.no-print, .edit-only, .drag-handle, .floating-drag-bar').forEach(el => el.remove());
 
-      if (personalBlock && leftFieldsContainer) {
-        const hasPhoto = photoImg && !photoImg.classList.contains('hidden') && photoImg.getAttribute('src');
-        const headingEl = personalBlock.querySelector('h2');
-        const headingHTML = headingEl ? headingEl.outerHTML : '<h3>Personal Details :-</h3>';
+        const photoImg = clone.querySelector('#passportPhotoImg');
+        const photoSlot = clone.querySelector('#photoUploadSlot');
+        const personalBlock = clone.querySelector('#personalPhotoBlock');
+        const leftFieldsContainer = clone.querySelector('#topPersonalFields');
 
-        let rowsHTML = '';
-        leftFieldsContainer.querySelectorAll('.dnd-item').forEach(item => {
-          const spans = item.querySelectorAll('span[contenteditable="true"]');
-          if (spans.length >= 2) {
-            rowsHTML += `<div style="margin-bottom:4px;"><strong>${spans[0].innerHTML}</strong> ${spans[1].innerHTML}</div>`;
+        if (personalBlock && leftFieldsContainer) {
+          const hasPhoto = photoImg && !photoImg.classList.contains('hidden') && photoImg.getAttribute('src');
+          const headingEl = personalBlock.querySelector('h2');
+          const headingHTML = headingEl ? headingEl.outerHTML : '<h3>Personal Details :-</h3>';
+
+          let rowsHTML = '';
+          leftFieldsContainer.querySelectorAll('.dnd-item').forEach(item => {
+            const spans = item.querySelectorAll('span[contenteditable="true"]');
+            if (spans.length >= 2) {
+              rowsHTML += `<div style="margin-bottom:5px;"><strong>${spans[0].innerHTML}</strong> ${spans[1].innerHTML}</div>`;
+            }
+          });
+
+          const photoCellHTML = hasPhoto
+            ? `<td style="width:118px; vertical-align:top; text-align:right; border:none;">
+                 <img src="${photoImg.getAttribute('src')}" width="104" height="124" style="border:1px solid #334155; object-fit:cover;" />
+               </td>`
+            : '';
+
+          personalBlock.innerHTML = `
+            <table style="width:100%; border:none; border-collapse:collapse; margin-bottom:12px;">
+              <tr>
+                <td style="vertical-align:top; text-align:left; border:none; padding:0;">
+                  ${headingHTML}
+                  <div style="margin-top:8px;">${rowsHTML}</div>
+                </td>
+                ${photoCellHTML}
+              </tr>
+            </table>
+          `;
+        } else if (photoSlot && (!photoImg || photoImg.classList.contains('hidden'))) {
+          photoSlot.remove();
+        }
+
+        const htmlContent = `
+          <html xmlns:o='urn:schemas-microsoft-com:office:office'
+                xmlns:w='urn:schemas-microsoft-com:office:word'
+                xmlns='http://www.w3.org/TR/REC-html40'>
+          <head><meta charset='utf-8'><title>Pwn K CV Resume King</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; line-height: 1.55; margin: 24px 32px; }
+            h1, h2, h3 { color: #0f172a; }
+            table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+            th, td { border: 1px solid #334155; padding: 7px 9px; text-align: center; }
+            th { background-color: #eef2ff; font-weight: bold; }
+            .resume-page { page-break-after: always; padding: 12px 6px; }
+            .resume-page:last-child { page-break-after: auto; }
+          </style>
+          </head>
+          <body>${clone.innerHTML}</body>
+          </html>
+        `;
+
+        const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Pwn_K_CV_Resume_King.doc';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('✅ Word (.doc) फ़ाइल डाउनलोड हो गई है!');
+      }
+
+      // Expose functions globally
+      window.switchView = switchView;
+      window.toggleFormat = toggleFormat;
+      window.toggleHighlight = toggleHighlight;
+      window.changeFontSize = changeFontSize;
+      window.applyTextColor = applyTextColor;
+      window.addTextBox = addTextBox;
+      window.removeFloatingBox = removeFloatingBox;
+      window.addPersonalField = addPersonalField;
+      window.addEduRow = addEduRow;
+      window.deleteLastEduRow = deleteLastEduRow;
+      window.removeRow = removeRow;
+      window.addListLine = addListLine;
+      window.addWorkEntry = addWorkEntry;
+      window.addBottomPersonalRow = addBottomPersonalRow;
+      window.removeLine = removeLine;
+      window.onPhotoSelected = onPhotoSelected;
+      window.clearPassportPhoto = clearPassportPhoto;
+      window.resetSampleData = resetSampleData;
+      window.clearSampleData = clearSampleData;
+      window.downloadDirectPdf = downloadDirectPdf;
+      window.printResume = printResume;
+      window.downloadWordDoc = downloadWordDoc;
+
+      function initApp() {
+        const docEl = document.getElementById('resumeDocument');
+        if (docEl) {
+          initialTemplateHTML = docEl.innerHTML;
+          try {
+            const savedHTML = localStorage.getItem(STORAGE_KEY);
+            if (savedHTML) {
+              docEl.innerHTML = savedHTML;
+            }
+            const savedPhoto = localStorage.getItem(PHOTO_KEY);
+            if (savedPhoto) {
+              applyPhotoData(savedPhoto);
+            }
+          } catch (e) {}
+
+          docEl.addEventListener('input', triggerAutoSave);
+          docEl.addEventListener('pointerdown', handleReorderPointerDown);
+          docEl.addEventListener('pointerdown', handleBoxPointerDown);
+        }
+
+        syncTopPadding();
+        window.addEventListener('resize', syncTopPadding);
+        document.addEventListener('selectionchange', captureSelectionRange);
+
+        document.addEventListener('focusin', (e) => {
+          if (e.target && e.target.getAttribute('contenteditable') === 'true') {
+            lastFocusedEditable = e.target;
+            syncFormattingButtonStates(e.target);
           }
         });
-
-        const photoCellHTML = hasPhoto
-          ? `<td style="width:115px; vertical-align:top; text-align:right; border:none;">
-               <img src="${photoImg.getAttribute('src')}" width="100" height="120" style="border:1px solid #334155; object-fit:cover;" />
-             </td>`
-          : '';
-
-        personalBlock.innerHTML = `
-          <table style="width:100%; border:none; border-collapse:collapse; margin-bottom:10px;">
-            <tr>
-              <td style="vertical-align:top; text-align:left; border:none; padding:0;">
-                ${headingHTML}
-                <div style="margin-top:6px;">${rowsHTML}</div>
-              </td>
-              ${photoCellHTML}
-            </tr>
-          </table>
-        `;
-      } else if (photoSlot && (!photoImg || photoImg.classList.contains('hidden'))) {
-        photoSlot.remove();
       }
 
-      const htmlContent = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office'
-              xmlns:w='urn:schemas-microsoft-com:office:word'
-              xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>Pwn K Resume</title>
-        <style>
-          body { font-family: Arial, sans-serif; color: #000; line-height: 1.5; }
-          table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-          th, td { border: 1px solid #000; padding: 6px 8px; text-align: center; }
-          .resume-page { page-break-after: always; padding: 15px; }
-          .resume-page:last-child { page-break-after: auto; }
-        </style>
-        </head>
-        <body>${clone.innerHTML}</body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'Pwn_K_Resume.doc';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
-    // ==================== INITIALIZE ====================
-    window.onload = function () {
-      const docEl = document.getElementById('resumeDocument');
-      initialTemplateHTML = docEl.innerHTML;
-
-      const savedHTML = localStorage.getItem(STORAGE_KEY);
-      if (savedHTML) {
-        docEl.innerHTML = savedHTML;
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
       }
-
-      const savedPhoto = localStorage.getItem(PHOTO_KEY);
-      if (savedPhoto) {
-        applyPhotoData(savedPhoto);
-      }
-
-      syncTopPadding();
-      window.addEventListener('resize', syncTopPadding);
-
-      docEl.addEventListener('input', triggerAutoSave);
-      docEl.addEventListener('pointerdown', handleReorderPointerDown);
-      docEl.addEventListener('pointerdown', handleBoxPointerDown);
-      document.addEventListener('selectionchange', captureSelectionRange);
-
-      document.addEventListener('focusin', (e) => {
-        if (e.target && e.target.getAttribute('contenteditable') === 'true') {
-          lastFocusedEditable = e.target;
-          syncFormattingButtonStates(e.target);
-        }
-      });
-    };
+    })();
   </script>
 </body>
 </html>
